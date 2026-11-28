@@ -54,6 +54,7 @@ const PublicProfileView: React.FC = () => {
   const isOwner = user?.id === profileId
   const isCompanyProfile = profile?.user_type === "company"
   const isStudentProfile = profile?.user_type === "student"
+  const isProfessionalProfile = profile?.user_type === "professional"
 
   // LOAD PROFILE
   const loadPublicProfile = useCallback(async () => {
@@ -361,7 +362,7 @@ const renderButtons = () => {
       : []
 
   return (
-    <div className={`core-vertical-grid mx-auto w-full px-1 sm:px-0 ${isStudentProfile ? "max-w-3xl" : "max-w-7xl"}`}>
+    <div className={`core-vertical-grid mx-auto w-full px-1 sm:px-0 ${isStudentProfile ? "max-w-3xl" : isProfessionalProfile ? "max-w-4xl" : "max-w-7xl"}`}>
 
       {/* ── PROFILE BANNER ─────────────────────────────────────────────── */}
       <Card className={isCompanyProfile ? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50" : profile.user_type === "professional" ? "border-professional-200 bg-professional-50 dark:border-professional-800 dark:bg-professional-900/50" : "border-student-200 bg-student-100 dark:border-student-800 dark:bg-student-900/50"}>
@@ -401,12 +402,12 @@ const renderButtons = () => {
       />
       <ProfileSkillsSection profile={profile} />
       <PortfolioSection profile={profile} maxItems={3} />
+      <EducationSection profile={profile} />
       {isCompanyProfile ? (
         <CompanyProfileSections profile={profile} />
       ) : (
         <>
           <ExperienceSection profile={profile} />
-          <EducationSection profile={profile} />
           <CertificationsSection profile={profile} />
           {!isStudentProfile && <LanguagesSection profile={profile} handleProfileUpdate={() => {}} />}
         </>

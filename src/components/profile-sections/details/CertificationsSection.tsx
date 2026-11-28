@@ -57,7 +57,9 @@ const CertificationsSection = ({ profile, handleProfileUpdate, maxVisible, canEd
 			<CardContent className="px-4 py-4">
 				<div className="mb-4 flex items-center justify-between">
 					<div className="flex items-center gap-2">
-						<h2 className="text-lg font-semibold text-foreground">Licences & Certifications</h2>
+						<h2 className="text-lg font-semibold text-foreground">
+							{userType === "professional" ? "Licenses & Certification" : "Licences & Certifications"}
+						</h2>
 						{certifications.length > 0 && (
 							<span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
 								{certifications.length} {certifications.length === 1 ? "credential" : "credentials"}

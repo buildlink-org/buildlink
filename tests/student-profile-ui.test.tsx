@@ -11,7 +11,7 @@ import ProfileSkillsSection from "@/components/profile-sections/details/ProfileS
 import ProfileHeader from "@/components/feeds/ProfileHeader"
 import PublicProfileView from "@/components/profile/PublicProfileView"
 import { getProfileSubtitle } from "@/lib/profileDisplay"
-import { StudentProfile } from "@/types"
+import { CompanyProfile, ProfessionalProfile, StudentProfile } from "@/types"
 
 const publicProfileMocks = vi.hoisted(() => ({
 	getPublicProfile: vi.fn(),
@@ -101,6 +101,22 @@ const emptyStudentProfile: StudentProfile = {
 	experiences: [],
 	education: [],
 	certifications: [],
+}
+
+const professionalProfile: ProfessionalProfile = {
+	...emptyStudentProfile,
+	user_type: "professional",
+	title: "Architect",
+	profession: "Architect",
+	skills: [],
+	certifications: [],
+}
+
+const companyProfile: CompanyProfile = {
+	...emptyStudentProfile,
+	user_type: "company",
+	organization: "Buildlink Company",
+	education_level: "Undergraduate level",
 }
 
 describe("student profile UI", () => {
@@ -266,5 +282,90 @@ describe("student profile UI", () => {
 		)
 
 		expect(await screen.findByText("Undergraduate level - Buildlink University")).toBeInTheDocument()
+	})
+})
+
+describe("professional profile design", () => {
+	it("uses an About tab with the warm professional panel treatment", () => {
+		render(
+			<AboutActivitySection
+				profile={professionalProfile}
+				userPosts={[]}
+				handleProfileUpdate={() => {}}
+			/>,
+		)
+
+		const aboutTab = screen.getByRole("tab", { name: "About" })
+		expect(aboutTab).toHaveAttribute("aria-selected", "true")
+		expect(aboutTab.className).toContain("bg-transparent")
+		expect(screen.queryByRole("tab", { name: "Bio" })).not.toBeInTheDocument()
+	})
+
+	it("shows all professional portfolio items together without carousel controls", () => {
+		render(
+			<PortfolioSection
+				profile={{
+					...professionalProfile,
+					portfolio: [
+						{ id: "project-1", name: "Project One", url: "https://example.com/1", type: "link" },
+						{ id: "project-2", name: "Project Two", url: "https://example.com/2", type: "link" },
+						{ id: "project-3", name: "Project Three", url: "https://example.com/3", type: "link" },
+					],
+				}}
+				canEdit
+			/>,
+		)
+
+		expect(screen.getByRole("heading", { name: "Portfolio (3/3 items uploaded)" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "Project One" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "Project Two" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "Project Three" })).toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "Previous project" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "Next project" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "Arrange" })).not.toBeInTheDocument()
+	})
+
+	it("shows saved education level and institution in the professional education section", () => {
+		render(
+			<EducationSection
+				profile={{
+					...professionalProfile,
+					education_level: "Undergraduate level",
+					organization: "Tom Mboya University",
+				}}
+			/>,
+		)
+
+		expect(screen.getByText("Undergraduate level")).toBeInTheDocument()
+		expect(screen.getByText("Tom Mboya University")).toBeInTheDocument()
+		expect(screen.getByText("1 entry")).toBeInTheDocument()
+	})
+
+	it("shows saved education level and institution in the company education section", () => {
+		render(<EducationSection profile={companyProfile} />)
+
+		expect(screen.getByText("Undergraduate level")).toBeInTheDocument()
+		expect(screen.getByText("Buildlink Company")).toBeInTheDocument()
+	})
+
+	it("shows the education section on a public company profile", async () => {
+		publicProfileMocks.getPublicProfile.mockResolvedValue({
+			data: companyProfile,
+			error: null,
+		})
+		publicProfileMocks.getPosts.mockResolvedValue({ data: [] })
+		publicProfileMocks.getConnectionStatus.mockResolvedValue({ data: null, error: null })
+		publicProfileMocks.recordProfileView.mockResolvedValue(undefined)
+
+		render(
+			<MemoryRouter initialEntries={["/profile/company-1"]}>
+				<Routes>
+					<Route path="/profile/:profileId" element={<PublicProfileView />} />
+				</Routes>
+			</MemoryRouter>,
+		)
+
+		expect(await screen.findByText("Undergraduate level")).toBeInTheDocument()
+		expect(screen.getByText("Buildlink Company", { selector: "p" })).toBeInTheDocument()
 	})
 })

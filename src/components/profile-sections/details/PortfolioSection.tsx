@@ -47,11 +47,16 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 
 	const canEdit = canEditProp !== undefined ? canEditProp : false
 	const userType = profile.user_type?.toLowerCase() || "student"
+	const isProfessional = userType === "professional"
 	const portfolioHeading = userType === "student"
 		? canEdit
 			? `Portfolio (${portfolioList.length}/3 items uploaded)`
 			: `Portfolio (${portfolioList.length} items)`
-		: profile.user_type === "company"
+		: isProfessional
+			? canEdit
+				? `Portfolio (${portfolioList.length}/3 items uploaded)`
+				: `Portfolio (${portfolioList.length} items)`
+			: profile.user_type === "company"
 			? "Portfolio / Featured"
 			: "Portfolio"
 	const colorTheme = userType === "company"
@@ -178,6 +183,13 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 
 	const getVisibleCards = () => {
 		if (portfolioList.length === 0) return []
+		if (isProfessional) {
+			return portfolioList.map((item, index) => ({
+				item,
+				index,
+				position: "center" as const,
+			}))
+		}
 		if (portfolioList.length === 1) {
 			return [{ item: portfolioList[0], index: 0, position: "center" as const }]
 		}
@@ -226,7 +238,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 									<Plus className="h-3.5 w-3.5" />
 									<span>Add Project</span>
 								</Button>
-								{portfolioList.length > 1 && (
+								{portfolioList.length > 1 && !isProfessional && (
 									<Button
 										variant={arrangeMode ? "default" : "ghost"}
 										size="sm"
@@ -249,7 +261,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 									disabled={updating || portfolioList.length === 0}
 									title="Manage Gallery">
 									<Edit className="h-3.5 w-3.5" />
-									<span className="hidden sm:inline">Manage</span>
+									<span className={isProfessional ? "sr-only" : "hidden sm:inline"}>Manage</span>
 								</Button>
 							</>
 						)}
@@ -274,7 +286,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 				) : (
 					<div className="relative group/carousel flex flex-col space-y-3">
 						{/* Left Navigation Chevron Button (Overlays Image) */}
-						{portfolioList.length > 1 && (
+						{portfolioList.length > 1 && !isProfessional && (
 							<Button
 								variant="ghost"
 								size="icon"
@@ -287,7 +299,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 						)}
 
 						{/* Right Navigation Chevron Button (Overlays Image) */}
-						{portfolioList.length > 1 && (
+						{portfolioList.length > 1 && !isProfessional && (
 							<Button
 								variant="ghost"
 								size="icon"
@@ -307,7 +319,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 							onMouseDown={handleTouchStart}
 							onMouseUp={handleTouchEnd}>
 							{getVisibleCards().map(({ item, index, position }) => {
-								const isCenter = position === "center"
+								const isCenter = isProfessional || position === "center"
 								const isEditing = editingId === item.id
 								const displayImage = item.thumbnailUrl || (item.type === "image" ? item.url : null)
 
@@ -318,18 +330,27 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 											if (!isCenter) setActiveIndex(index)
 										}}
 										className={`group relative flex flex-col rounded-2xl overflow-hidden border transition-all duration-300 ${
-											isCenter
+											isProfessional
+												? "border-professional-200 bg-professional-100 dark:border-orange-800 dark:bg-orange-950/30"
+												: isCenter
 												? "border-primary/50 bg-card ring-2 ring-primary/20 shadow-md scale-[1.02] z-10 cursor-default"
 												: "border-border/60 bg-muted/30 opacity-75 hover:opacity-100 hover:border-border cursor-pointer scale-95"
 										}`}>
 										{/* Top Image / Media Banner */}
-										<div className="relative h-44 w-full bg-slate-900 overflow-hidden">
+										<div className={`relative w-full overflow-hidden ${isProfessional ? "bg-professional-100 dark:bg-orange-950/50" : "bg-slate-900"} ${isProfessional ? "h-32" : "h-44"}`}>
 											{displayImage ? (
 												<img
 													src={displayImage}
 													alt={item.name}
 													className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
 												/>
+											) : isProfessional ? (
+												<div className="flex h-full flex-col items-center justify-center p-4 text-center text-professional-900 dark:text-orange-100">
+													<span className="rounded-md border border-professional-200 bg-white/80 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide dark:border-orange-800 dark:bg-orange-950/60">
+														{item.type}
+													</span>
+													<p className="mt-2 line-clamp-2 text-sm font-medium">{item.name}</p>
+												</div>
 											) : item.type === "pdf" ? (
 												<div className="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-br from-red-950 via-slate-900 to-slate-950 text-white text-center">
 													<div className="h-12 w-12 rounded-xl bg-red-600/20 border border-red-500/30 flex items-center justify-center mb-2">
@@ -347,13 +368,15 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 											)}
 
 											{/* Badge overlay on top right */}
-											<span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-black/60 backdrop-blur-md text-white border border-white/10 z-10">
-												{item.type}
-											</span>
+											{!isProfessional && (
+												<span className="absolute top-2.5 right-2.5 z-10 rounded-md border border-white/10 bg-black/60 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+													{item.type}
+												</span>
+											)}
 										</div>
 
 										{/* Bottom Card Body */}
-										<div className="flex flex-col justify-between flex-1 p-3.5 bg-card">
+										<div className={`flex flex-col justify-between flex-1 p-3.5 ${isProfessional ? "bg-professional-100 dark:bg-orange-950/30" : "bg-card"}`}>
 											<div>
 												{isEditing ? (
 													<div className="flex items-center gap-1 mb-1" onClick={(e) => e.stopPropagation()}>
@@ -366,7 +389,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 																if (e.key === "Enter") commitEdit(e as any)
 																if (e.key === "Escape") cancelEdit()
 															}}
-															maxLength={80}
+															maxLength={100}
 															className="flex-1 bg-transparent text-xs font-semibold text-foreground outline-none border-b border-primary"
 														/>
 														<button type="button" onClick={commitEdit} className="text-green-600 dark:text-green-400 hover:text-green-700 p-0.5">
@@ -444,7 +467,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 						</div>
 
 						{/* Dot & Counter Pagination */}
-						{portfolioList.length > 1 && (
+						{portfolioList.length > 1 && !isProfessional && (
 							<div className="flex items-center justify-center gap-3 pt-2">
 								<div className="flex items-center gap-1.5">
 									{portfolioList.map((_, idx) => (
