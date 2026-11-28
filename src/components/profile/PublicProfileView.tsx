@@ -402,12 +402,12 @@ const renderButtons = () => {
       />
       <ProfileSkillsSection profile={profile} />
       <PortfolioSection profile={profile} maxItems={3} />
+      <EducationSection profile={profile} />
       {isCompanyProfile ? (
         <CompanyProfileSections profile={profile} />
       ) : (
         <>
           <ExperienceSection profile={profile} />
-          <EducationSection profile={profile} />
           <CertificationsSection profile={profile} />
           {!isStudentProfile && <LanguagesSection profile={profile} handleProfileUpdate={() => {}} />}
         </>

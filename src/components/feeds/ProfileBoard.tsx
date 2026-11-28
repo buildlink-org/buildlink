@@ -389,6 +389,11 @@ const ProfileBoard = () => {
 								canEdit
 								onProfileUpdated={handleProfileUpdate}
 							/>
+							<ProfileEducation
+								canEdit
+								profile={profile}
+								handleProfileUpdate={handleProfileUpdate}
+							/>
 						</>
 					) : (
 						<>

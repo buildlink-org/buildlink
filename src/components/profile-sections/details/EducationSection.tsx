@@ -27,11 +27,23 @@ const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = 
 	const education = (profile.education || []).filter(
 		(edu) => edu?.degree || edu?.institution
 	)
+	const educationLevel = profile.education_level?.trim()
+	const institution = profile.organization?.trim()
+	const legacyEducation =
+		educationLevel && institution &&
+		!education.some(
+			(edu) =>
+				edu.degree?.trim().toLowerCase() === educationLevel.toLowerCase() &&
+				edu.institution?.trim().toLowerCase() === institution.toLowerCase()
+		)
+			? [{ degree: educationLevel, institution }]
+			: []
+	const educationEntries = [...education, ...legacyEducation]
 	const defaultLimit = 2
-	const limit = isExpanded ? education.length : (maxVisible ?? defaultLimit)
-	const visibleEducation = education.slice(0, limit)
-	const hasMore = education.length > limit
-	const hiddenCount = education.length - limit
+	const limit = isExpanded ? educationEntries.length : (maxVisible ?? defaultLimit)
+	const visibleEducation = educationEntries.slice(0, limit)
+	const hasMore = educationEntries.length > limit
+	const hiddenCount = educationEntries.length - limit
 
 	const userType = profile.user_type?.toLowerCase() || "student"
 	const colorTheme = userType === "company"
@@ -49,16 +61,16 @@ const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = 
 		iconText = "text-green-700 dark:text-green-400"
 	}
 
-	if (!canEdit && education.length === 0 && profile.user_type !== "student") return null
+	if (!canEdit && educationEntries.length === 0 && profile.user_type !== "student") return null
 	return (
 		<Card className={`rounded-lg border shadow-sm overflow-hidden transition-all hover:shadow-md ${colorTheme}`}>
 			<CardContent className="px-4 py-4">
 				<div className="mb-4 flex items-center justify-between">
 					<div className="flex items-center gap-2">
 						<h2 className="text-lg font-semibold text-foreground">Education & Training</h2>
-						{education.length > 0 && (
+						{educationEntries.length > 0 && (
 							<span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-								{education.length} {education.length === 1 ? "entry" : "entries"}
+								{educationEntries.length} {educationEntries.length === 1 ? "entry" : "entries"}
 							</span>
 						)}
 					</div>
@@ -69,7 +81,7 @@ const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = 
 					)}
 				</div>
 				<div className="space-y-1">
-					{education.length > 0 ? (
+					{educationEntries.length > 0 ? (
 						<>
 							{visibleEducation.map((edu, index) => {
 								const period = educationDate(edu)
