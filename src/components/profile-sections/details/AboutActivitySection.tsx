@@ -35,10 +35,11 @@ const AboutActivitySection = ({ profile, userPosts, handleProfileUpdate, publicP
 	}
 
 	const colorConfig = getColorConfig()
-	const tabClassName = `h-full flex-1 rounded-none border-b-2 border-transparent px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:font-semibold data-[state=active]:text-foreground ${colorConfig.activeTabColor} bg-white dark:bg-slate-950`
+	const isProfessional = userType === "professional"
+	const tabClassName = `h-full flex-1 rounded-none border-b-2 border-transparent px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-primary data-[state=active]:font-semibold data-[state=active]:text-foreground ${colorConfig.activeTabColor} ${isProfessional ? "bg-transparent" : "bg-white dark:bg-slate-950"}`
 
 	return (
-		<Card className={`border ${colorConfig.borderColor} ${colorConfig.bgColor} shadow-sm overflow-hidden`}>
+		<Card className={`border ${colorConfig.borderColor} ${colorConfig.bgColor} shadow-sm overflow-hidden ${isProfessional ? "bg-[#fed7aa] dark:bg-orange-950/60" : ""}`}>
 			<CardContent className="p-0">
 				<Tabs
 				defaultValue="about"
@@ -48,7 +49,7 @@ const AboutActivitySection = ({ profile, userPosts, handleProfileUpdate, publicP
 					<TabsTrigger
 						value="about"
 						className={tabClassName}>
-						Bio
+						{isProfessional ? "About" : "Bio"}
 					</TabsTrigger>
 					<TabsTrigger
 						value="activity"

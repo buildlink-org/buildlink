@@ -39,8 +39,8 @@ const ProfileHeader = ({ profile, uploading, handleAvatarChange, handleAvatarRem
 			}
 		} else if (userType === "professional") {
 			return {
-				bgColor: "bg-[#fed7aa] dark:bg-orange-950/60",
-				borderColor: "border-[#fed7aa] dark:border-orange-800/50",
+				bgColor: "bg-[#f6b2b2] dark:bg-orange-950/60",
+				borderColor: "border-[#f6b2b2] dark:border-orange-800/50",
 				titleColor: "text-black dark:text-foreground",
 				descColor: "text-black/80 dark:text-muted-foreground",
 				iconEmoji: "",

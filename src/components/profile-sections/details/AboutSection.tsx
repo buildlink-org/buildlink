@@ -48,7 +48,9 @@ const AboutSection = ({ profile, handleProfileUpdate, noCard = false, publicProf
 	const content = (
 		<div className="flex flex-1 flex-col">
 			<div className="mb-4 flex items-center justify-between">
-				<h2 className="text-lg font-semibold text-foreground">Bio</h2>
+				<h2 className="text-lg font-semibold text-foreground">
+					{profile.user_type?.toLowerCase() === "professional" ? "About" : "Bio"}
+				</h2>
 				{!publicProfile && (
 					<AboutEditDialog
 						currentProfile={profile}

@@ -11,7 +11,7 @@ import ProfileSkillsSection from "@/components/profile-sections/details/ProfileS
 import ProfileHeader from "@/components/feeds/ProfileHeader"
 import PublicProfileView from "@/components/profile/PublicProfileView"
 import { getProfileSubtitle } from "@/lib/profileDisplay"
-import { StudentProfile } from "@/types"
+import { ProfessionalProfile, StudentProfile } from "@/types"
 
 const publicProfileMocks = vi.hoisted(() => ({
 	getPublicProfile: vi.fn(),
@@ -100,6 +100,15 @@ const emptyStudentProfile: StudentProfile = {
 	portfolio: [],
 	experiences: [],
 	education: [],
+	certifications: [],
+}
+
+const professionalProfile: ProfessionalProfile = {
+	...emptyStudentProfile,
+	user_type: "professional",
+	title: "Architect",
+	profession: "Architect",
+	skills: [],
 	certifications: [],
 }
 
@@ -266,5 +275,46 @@ describe("student profile UI", () => {
 		)
 
 		expect(await screen.findByText("Undergraduate level - Buildlink University")).toBeInTheDocument()
+	})
+})
+
+describe("professional profile design", () => {
+	it("uses an About tab with the warm professional panel treatment", () => {
+		render(
+			<AboutActivitySection
+				profile={professionalProfile}
+				userPosts={[]}
+				handleProfileUpdate={() => {}}
+			/>,
+		)
+
+		const aboutTab = screen.getByRole("tab", { name: "About" })
+		expect(aboutTab).toHaveAttribute("aria-selected", "true")
+		expect(aboutTab.className).toContain("bg-transparent")
+		expect(screen.queryByRole("tab", { name: "Bio" })).not.toBeInTheDocument()
+	})
+
+	it("shows all professional portfolio items together without carousel controls", () => {
+		render(
+			<PortfolioSection
+				profile={{
+					...professionalProfile,
+					portfolio: [
+						{ id: "project-1", name: "Project One", url: "https://example.com/1", type: "link" },
+						{ id: "project-2", name: "Project Two", url: "https://example.com/2", type: "link" },
+						{ id: "project-3", name: "Project Three", url: "https://example.com/3", type: "link" },
+					],
+				}}
+				canEdit
+			/>,
+		)
+
+		expect(screen.getByRole("heading", { name: "Portfolio (3/3 items uploaded)" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "Project One" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "Project Two" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "Project Three" })).toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "Previous project" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "Next project" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "Arrange" })).not.toBeInTheDocument()
 	})
 })
