@@ -20,7 +20,6 @@ import EducationSection from "../profile-sections/details/EducationSection"
 import ExperienceSection from "../profile-sections/details/ExperienceSection"
 import PortfolioSection from "../profile-sections/details/PortfolioSection"
 import ProfileSkillsSection from "../profile-sections/details/ProfileSkillsSection"
-import LanguagesSection from "../profile-sections/details/LanguagesSection"
 import SocialMediaLinks from "./SocialMediaLinks"
 import CompanyProfileSections from "./CompanyProfileSections"
 import SuggestedConnections from "./SuggestedConnections"
@@ -354,7 +353,9 @@ const renderButtons = () => {
   const displayName = profile.user_type === "company"
     ? profile.organization || profile.full_name
     : profile.full_name
-  const subtitle = getProfileSubtitle(profile)
+  const subtitle = isProfessionalProfile
+    ? [profile.title?.trim(), profile.organization?.trim()].filter(Boolean).join(" - ") || null
+    : getProfileSubtitle(profile)
   const professions = Array.isArray(profile.profession)
     ? profile.profession
     : profile.profession
@@ -362,7 +363,7 @@ const renderButtons = () => {
       : []
 
   return (
-    <div className={`core-vertical-grid mx-auto w-full px-1 sm:px-0 ${isStudentProfile ? "max-w-3xl" : isProfessionalProfile ? "max-w-4xl" : "max-w-7xl"}`}>
+    <div className={`core-vertical-grid mx-auto w-full px-1 sm:px-0 ${isStudentProfile ? "max-w-3xl" : "max-w-7xl"}`}>
 
       {/* ── PROFILE BANNER ─────────────────────────────────────────────── */}
       <Card className={isCompanyProfile ? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50" : profile.user_type === "professional" ? "border-professional-200 bg-professional-50 dark:border-professional-800 dark:bg-professional-900/50" : "border-student-200 bg-student-100 dark:border-student-800 dark:bg-student-900/50"}>
@@ -382,7 +383,7 @@ const renderButtons = () => {
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
               {!isOwner && renderButtons()}
-              {Object.values(profile.social_links || {}).some(Boolean) && (
+              {(isProfessionalProfile || Object.values(profile.social_links || {}).some(Boolean)) && (
                 <Dialog>
                   <DialogTrigger asChild><Button variant="outline">Social Links</Button></DialogTrigger>
                   <DialogContent className="sm:max-w-md">
@@ -395,24 +396,42 @@ const renderButtons = () => {
           </div>
         </CardContent>
       </Card>
-      <AboutActivitySection
-        publicProfile
-        profile={profile}
-        userPosts={userPosts}
-      />
-      <ProfileSkillsSection profile={profile} />
-      <PortfolioSection profile={profile} maxItems={3} />
-      <EducationSection profile={profile} />
-      {isCompanyProfile ? (
-        <CompanyProfileSections profile={profile} />
-      ) : (
-        <>
-          <ExperienceSection profile={profile} />
-          <CertificationsSection profile={profile} />
-          {!isStudentProfile && <LanguagesSection profile={profile} handleProfileUpdate={() => {}} />}
-        </>
-      )}
-      <SuggestedConnections profileId={profile.id} myProfessions={professions} showEmpty />
+      <div className={`grid min-w-0 gap-4 ${isProfessionalProfile ? "grid-cols-1 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start" : ""}`}>
+        <div className="min-w-0 space-y-4">
+          <AboutActivitySection
+            publicProfile
+            profile={profile}
+            userPosts={userPosts}
+          />
+          <ProfileSkillsSection profile={profile} />
+          <PortfolioSection profile={profile} maxItems={3} />
+          {isProfessionalProfile ? (
+            <>
+              <ExperienceSection profile={profile} />
+              <EducationSection profile={profile} />
+              <CertificationsSection profile={profile} />
+            </>
+          ) : isCompanyProfile ? (
+            <>
+              <EducationSection profile={profile} />
+              <CompanyProfileSections profile={profile} />
+            </>
+          ) : (
+            <>
+              <EducationSection profile={profile} />
+              <ExperienceSection profile={profile} />
+              <CertificationsSection profile={profile} />
+            </>
+          )}
+        </div>
+        {isProfessionalProfile ? (
+          <aside className="min-w-0">
+            <SuggestedConnections profileId={profile.id} myProfessions={professions} showEmpty />
+          </aside>
+        ) : (
+          <SuggestedConnections profileId={profile.id} myProfessions={professions} showEmpty />
+        )}
+      </div>
     </div>
   )
 }

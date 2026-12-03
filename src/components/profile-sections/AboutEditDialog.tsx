@@ -19,7 +19,7 @@ const AboutEditDialog = ({ children, currentProfile, onProfileUpdated }: AboutEd
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [bio, setBio] = useState<string>(currentProfile?.bio || '');
-  const maxLength = 300;
+  const maxLength = 200;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +28,7 @@ const AboutEditDialog = ({ children, currentProfile, onProfileUpdated }: AboutEd
     if (bio.trim().length === 0) {
       toast({
         title: 'Error',
-        description: 'About section cannot be empty.',
+        description: 'Bio cannot be empty.',
         variant: 'destructive'
       });
       return;
@@ -37,7 +37,7 @@ const AboutEditDialog = ({ children, currentProfile, onProfileUpdated }: AboutEd
     if (bio.length > maxLength) {
       toast({
         title: 'Error',
-        description: `About section must be ${maxLength} characters or less.`,
+        description: `Bio must be ${maxLength} characters or less.`,
         variant: 'destructive'
       });
       return;
@@ -51,7 +51,7 @@ const AboutEditDialog = ({ children, currentProfile, onProfileUpdated }: AboutEd
 
       toast({
         title: 'Success',
-        description: 'About section updated successfully!'
+        description: 'Bio updated successfully!'
       });
 
       setOpen(false);
@@ -89,12 +89,12 @@ const AboutEditDialog = ({ children, currentProfile, onProfileUpdated }: AboutEd
         className="sm:max-w-[600px]"
         description="Write a professional summary about your background, expertise, and career goals">
         <DialogHeader>
-          <DialogTitle>Edit About Section</DialogTitle>
+          <DialogTitle>Edit Bio</DialogTitle>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="bio">Professional Summary</Label>
+            <Label htmlFor="bio">Bio</Label>
             <Textarea
               id="bio"
               value={bio}
@@ -106,7 +106,7 @@ const AboutEditDialog = ({ children, currentProfile, onProfileUpdated }: AboutEd
             />
             <div className="flex items-center justify-between">
               <p className="text-xs text-gray-500">
-                Maximum 300 characters.
+                Maximum 200 characters.
               </p>
               <p className={`text-xs ${isOverLimit ? 'text-red-500' : remainingChars <= 50 ? 'text-yellow-600' : 'text-gray-500'}`}>
                 {remainingChars} characters remaining
@@ -132,7 +132,7 @@ const AboutEditDialog = ({ children, currentProfile, onProfileUpdated }: AboutEd
               type="submit" 
               disabled={isLoading || isOverLimit || bio.trim().length === 0}
             >
-              {isLoading ? 'Updating...' : 'Update About'}
+              {isLoading ? 'Updating...' : 'Update Bio'}
             </Button>
           </div>
         </form>

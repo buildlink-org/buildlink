@@ -7,6 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { PortfolioItem } from "@/types";
 import { portfolioService } from "@/services/portfolioService";
 
+const MAX_PORTFOLIO_ITEM_SIZE = 10 * 1024 * 1024
+const MAX_PORTFOLIO_DESCRIPTION_LENGTH = 200
+
 interface PortfolioEditorDialogProps {
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -123,8 +126,8 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
       setError("Upload one PDF or group multiple images in a single portfolio item.");
       return;
     }
-    if (files.reduce((total, file) => total + file.size, 0) > 20 * 1024 * 1024) {
-      setError("The combined media size for each item must be 20MB or less.");
+    if (files.reduce((total, file) => total + file.size, 0) > MAX_PORTFOLIO_ITEM_SIZE) {
+      setError("The combined media size for each item must be 10MB or less.");
       return;
     }
     setError(null);
@@ -151,8 +154,8 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
       return;
     }
     const selectedSize = selectedFiles.reduce((total, selected) => total + selected.size, 0);
-    if (selectedSize + file.size > 20 * 1024 * 1024) {
-      setError("The combined media size for each item must be 20MB or less.");
+    if (selectedSize + file.size > MAX_PORTFOLIO_ITEM_SIZE) {
+      setError("The combined media size for each item must be 10MB or less.");
       event.target.value = "";
       return;
     }
@@ -185,8 +188,8 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
     setError(null);
     const isPDF = files[0]?.type === "application/pdf";
     const isImageGroup = files.length > 0 && files.every((file) => file.type.startsWith("image/"));
-    if (!files.length || (!isPDF && !isImageGroup) || files.reduce((total, file) => total + file.size, 0) > 20 * 1024 * 1024) {
-      setError("Add one PDF or a group of images with a combined size of 20MB or less.");
+    if (!files.length || (!isPDF && !isImageGroup) || files.reduce((total, file) => total + file.size, 0) > MAX_PORTFOLIO_ITEM_SIZE) {
+      setError("Add one PDF or a group of images with a combined size of 10MB or less.");
       return false;
     }
     if (portfolioList.length >= 3) {
@@ -220,7 +223,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
       name: projectName.trim() || files[0].name.replace(/\.[^/.]+$/, ""),
       url,
       type: isPDF ? "pdf" : "image",
-      description: desc.trim().slice(0, 100),
+      description: desc.trim().slice(0, MAX_PORTFOLIO_DESCRIPTION_LENGTH),
       mediaUrls: isImageGroup ? urls : undefined,
       thumbnailUrl: thumbnailUrl || urls[selectedThumbnailIndex] || url,
       role: projectRole.trim() || undefined,
@@ -285,7 +288,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
         name: resolvedName,
         url: linkURL,
         type: "link",
-        description: desc.trim().slice(0, 100),
+        description: desc.trim().slice(0, MAX_PORTFOLIO_DESCRIPTION_LENGTH),
         thumbnailUrl: thumbnailUrl || "", // Use thumbnail if provided
         role: projectRole.trim() || undefined,
         location: projectLocation.trim() || undefined,
@@ -424,7 +427,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
                 ))}
                 <p className="text-xs text-muted-foreground">
                   {selectedFiles.length > 1 ? `${selectedFiles.length} images grouped as one item · ` : ""}
-                  {(selectedFiles.reduce((total, file) => total + file.size, 0) / (1024 * 1024)).toFixed(1)} MB of 20 MB
+                  {(selectedFiles.reduce((total, file) => total + file.size, 0) / (1024 * 1024)).toFixed(1)} MB of 10 MB
                 </p>
               </div>
             ) : (
@@ -434,7 +437,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
                   <p className="text-sm font-medium text-foreground">
                     <span className="text-primary">Click to upload</span> or drag & drop
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Images or PDF — max 20 MB per item</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Images or PDF — max 10 MB per item</p>
                 </div>
               </>
             )}
@@ -477,7 +480,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
           <div className="rounded-md border bg-muted/30 p-3">
             <p className="text-xs font-medium text-muted-foreground">Link preview</p>
             <a className="break-all text-sm text-primary underline" href={linkURL} target="_blank" rel="noreferrer">{projectName || linkURL}</a>
-            {desc && <p className="mt-1 text-sm text-muted-foreground">{desc.slice(0, 100)}</p>}
+            {desc && <p className="mt-1 text-sm text-muted-foreground">{desc.slice(0, MAX_PORTFOLIO_DESCRIPTION_LENGTH)}</p>}
           </div>
         )}
 
@@ -491,7 +494,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
               placeholder={selectedFiles.length ? selectedFiles[0].name.replace(/\.[^/.]+$/, "") : "e.g., My Project"}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={uploading || disabled}
-              maxLength={100}
+              maxLength={MAX_PORTFOLIO_DESCRIPTION_LENGTH}
             />
             <p className="text-xs text-muted-foreground mt-1">This name appears on your portfolio card.</p>
           </div>

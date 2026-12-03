@@ -401,7 +401,7 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 						<div className="w-full space-y-2">
 							{titleRow}
 							{metaBlock}
-							{item.description && <p className="line-clamp-2 text-xs text-muted-foreground">{item.description.slice(0, 100)}</p>}
+							{item.description && <p className="line-clamp-2 text-xs text-muted-foreground">{item.description.slice(0, 200)}</p>}
 							<span className={`inline-block text-xs px-2 py-1 rounded-md font-medium ${item.type === "pdf" ? "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300" : "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"}`}>
 								{item.type === "pdf" ? "PDF Document" : "External Link"}
 							</span>
@@ -438,7 +438,7 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 				<div className="min-h-[68px] border-t border-border bg-muted/40 px-3 py-3">
 					{titleRow}
 					{metaBlock}
-					{item.description && <div className="mt-1 line-clamp-2 text-xs text-muted-foreground">{item.description.slice(0, 100)}</div>}
+					{item.description && <div className="mt-1 line-clamp-2 text-xs text-muted-foreground">{item.description.slice(0, 200)}</div>}
 					<span className="mt-2 inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-950/60 dark:text-green-300">{item.type.toUpperCase()}</span>
 				</div>
 			</div>
@@ -572,7 +572,7 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 						<div className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden px-1 py-2 sm:p-6">
 							<div className="flex h-full min-h-0 w-full max-w-5xl items-center justify-center overflow-hidden rounded-xl bg-black/40">
 								{currentViewerItem.type === "pdf" ? (
-									<PdfCanvasViewer url={currentViewerItem.url} title={currentViewerItem.name} />
+									<PdfCanvasViewer key={currentViewerItem.id} url={currentViewerItem.url} title={currentViewerItem.name} />
 								) : currentViewerItem.type === "link" ? (
 									<div className="flex h-full w-full flex-col items-center justify-center bg-slate-900/90 p-6 text-center">
 										<ExternalLink className="mb-3 h-14 w-14 text-blue-400" />

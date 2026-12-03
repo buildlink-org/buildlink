@@ -1,10 +1,11 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { GraduationCap, ChevronDown, ChevronUp } from "lucide-react"
 import EducationEditDialog from "@/components/profile-sections/EducationEditDialog"
 import { Education, UserProfile } from "@/types"
 import EmptyState from "@/components/profile/EmptyState"
 import EditIconButton from "@/components/profile/EditIconButton"
+import { sortByMostRecent } from "./profileEntryOrdering"
 
 interface EducationSectionProps {
 	profile: UserProfile
@@ -24,12 +25,16 @@ const educationDate = (edu: Education): string | null => {
 
 const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = false }: EducationSectionProps) => {
 	const [isExpanded, setIsExpanded] = useState(false)
-	const education = (profile.education || []).filter(
+	const [selectedEducation, setSelectedEducation] = useState(0)
+	useEffect(() => setSelectedEducation(0), [profile.education, profile.education_level, profile.organization])
+	const userType = profile.user_type?.toLowerCase() || "student"
+	const savedEducation = (profile.education || []).filter(
 		(edu) => edu?.degree || edu?.institution
 	)
+	const education = savedEducation
 	const educationLevel = profile.education_level?.trim()
 	const institution = profile.organization?.trim()
-	const legacyEducation =
+	const legacyEducation: Education[] =
 		educationLevel && institution &&
 		!education.some(
 			(edu) =>
@@ -38,14 +43,16 @@ const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = 
 		)
 			? [{ degree: educationLevel, institution }]
 			: []
-	const educationEntries = [...education, ...legacyEducation]
+	const educationEntries = userType === "professional"
+		? sortByMostRecent([...education, ...legacyEducation], (edu) => [edu.endDate, edu.startDate, edu.year]).slice(0, 5)
+		: [...education, ...legacyEducation]
 	const defaultLimit = 2
 	const limit = isExpanded ? educationEntries.length : (maxVisible ?? defaultLimit)
 	const visibleEducation = educationEntries.slice(0, limit)
 	const hasMore = educationEntries.length > limit
 	const hiddenCount = educationEntries.length - limit
 
-	const userType = profile.user_type?.toLowerCase() || "student"
+	const isProfessional = userType === "professional"
 	const colorTheme = userType === "company"
 		? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50"
 		: userType === "professional"
@@ -82,6 +89,48 @@ const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = 
 				</div>
 				<div className="space-y-1">
 					{educationEntries.length > 0 ? (
+						isProfessional ? (
+							<div className="space-y-3">
+								{educationEntries[selectedEducation] && (
+									<div className="flex items-center gap-3 rounded-lg border border-border/50 bg-card/60 p-3">
+										<div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconBg}`}>
+											<GraduationCap className={`h-5 w-5 ${iconText}`} aria-hidden="true" />
+										</div>
+										<div className="min-w-0 flex-1">
+											<div className="flex flex-wrap items-baseline gap-x-2">
+												{educationEntries[selectedEducation].degree && (
+													<h3 className="font-semibold text-foreground">{educationEntries[selectedEducation].degree}</h3>
+												)}
+												{educationEntries[selectedEducation].institution && (
+													<span className="text-sm text-muted-foreground">{educationEntries[selectedEducation].institution}</span>
+												)}
+											</div>
+											{educationDate(educationEntries[selectedEducation]) && (
+												<p className="mt-0.5 text-xs text-muted-foreground">{educationDate(educationEntries[selectedEducation])}</p>
+											)}
+										</div>
+									</div>
+								)}
+								{educationEntries.length > 1 && (
+									<div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Select education and training">
+										{educationEntries.map((edu, index) => (
+											<button
+												key={`${edu.degree || edu.institution || "education"}-${index}`}
+												type="button"
+												aria-pressed={selectedEducation === index}
+												onClick={() => setSelectedEducation(index)}
+												className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors ${
+													selectedEducation === index
+														? "border-professional-300 bg-professional-100 font-medium text-professional-900 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-100"
+														: "border-border bg-background text-muted-foreground hover:bg-accent"
+												}`}>
+												{educationDate(edu) || edu.degree || edu.institution || `Entry ${index + 1}`}
+											</button>
+										))}
+									</div>
+								)}
+							</div>
+						) : (
 						<>
 							{visibleEducation.map((edu, index) => {
 								const period = educationDate(edu)
@@ -130,11 +179,13 @@ const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = 
 								</button>
 							)}
 						</>
+						)
 					) : (
 						<EmptyState
-							icon={<GraduationCap className="h-5 w-5" />}
+							icon={isProfessional && canEdit ? undefined : <GraduationCap className="h-5 w-5" />}
 							title={canEdit ? "Add your education" : "No education & training listed yet"}
-							description={canEdit ? "Add your programme, institution, and study period. Education entries help you build credibility early in your career." : "Education and training details have not been added yet."}
+							description={isProfessional && canEdit ? "" : canEdit ? "Add your programme, institution, and study period. Education entries help you build credibility early in your career." : "Education and training details have not been added yet."}
+							className={isProfessional && canEdit ? "border-0 bg-transparent px-3 py-1" : ""}
 						/>
 					)}
 				</div>

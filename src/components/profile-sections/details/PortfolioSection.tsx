@@ -280,8 +280,12 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 						<div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
 							<FolderOpen className="h-7 w-7 text-muted-foreground" />
 						</div>
-						<h4 className="mb-1 text-base font-semibold text-foreground">No projects added yet</h4>
-						<p className="text-xs text-muted-foreground">Showcase your work, blueprints, or documents</p>
+						<h4 className="mb-1 text-base font-semibold text-foreground">
+							{isProfessional && !canEdit ? "No projects yet" : "No projects added yet"}
+						</h4>
+						{!(isProfessional && !canEdit) && (
+							<p className="text-xs text-muted-foreground">Showcase your work, blueprints, or documents</p>
+						)}
 					</div>
 				) : (
 					<div className="relative group/carousel flex flex-col space-y-3">
@@ -490,14 +494,16 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 				)}
 
 				{/* Hidden file input for thumbnail swap */}
-				<input
-					type="file"
-					accept="image/*"
-					ref={thumbInputRef}
-					onChange={handleThumbFileChange}
-					className="sr-only"
-					tabIndex={-1}
-				/>
+				{canEdit && (
+					<input
+						type="file"
+						accept="image/*"
+						ref={thumbInputRef}
+						onChange={handleThumbFileChange}
+						className="sr-only"
+						tabIndex={-1}
+					/>
+				)}
 
 				<PortfolioGallery
 					open={galleryOpen}

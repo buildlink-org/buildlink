@@ -5,7 +5,6 @@ import ProfileEducation from "../profile-sections/details/EducationSection"
 import ProfileExperience from "../profile-sections/details/ExperienceSection"
 import ProfileSkillsSection from "../profile-sections/details/ProfileSkillsSection"
 import ProfileCertifications from "../profile-sections/details/CertificationsSection"
-import LanguagesSection from "../profile-sections/details/LanguagesSection"
 
 import { useProfile } from "@/hooks/useProfile"
 import { Card, CardContent } from "@/components/ui/card"
@@ -307,7 +306,7 @@ const ProfileBoard = () => {
 	const isStudent = userType === "student"
 	const isProfessional = userType === "professional"
 	const isCompany = userType === "company"
-	const profileWidth = isStudent ? "max-w-3xl" : isProfessional ? "max-w-4xl" : "max-w-7xl"
+	const profileWidth = isStudent ? "max-w-3xl" : "max-w-7xl"
 	const portfolio = Array.isArray(profile.portfolio) ? profile.portfolio : []
 	const completion = profile.profile_completion_score || 0
 	const summaryTone = isCompany
@@ -364,7 +363,7 @@ const ProfileBoard = () => {
 				</Card>
 			</div>
 
-			<div className={`grid min-w-0 gap-4 ${isStudent || isProfessional ? "grid-cols-1" : "2xl:grid-cols-[minmax(0,1fr)_18rem] 2xl:items-start"}`}>
+			<div className={`grid min-w-0 gap-4 ${isStudent ? "grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start"}`}>
 				<div className="min-w-0 space-y-4 sm:space-y-6">
 					<AboutActivitySection
 						profile={profile}
@@ -426,17 +425,10 @@ const ProfileBoard = () => {
 								profile={profile}
 								handleProfileUpdate={handleProfileUpdate}
 							/>
-							{!isStudent && (
-								<LanguagesSection
-									profile={profile}
-									canEdit={true}
-									handleProfileUpdate={handleProfileUpdate}
-								/>
-							)}
 						</>
 					)}
 				</div>
-				{!isStudent && !isProfessional && (
+				{!isStudent && (
 					<aside className="min-w-0">
 						<ProfileRail
 							profile={profile}
@@ -446,22 +438,6 @@ const ProfileBoard = () => {
 							savingVisibility={savingVisibility}
 						/>
 					</aside>
-				)}
-				{isProfessional && (
-					<details className="border-t border-border pt-4">
-						<summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
-							Profile visibility, connections & recommendations
-						</summary>
-						<div className="mt-4">
-							<ProfileRail
-								profile={profile}
-								connections={connections}
-								connectionsLoading={connectionsLoading}
-								onChangeVisibility={handleChangeVisibility}
-								savingVisibility={savingVisibility}
-							/>
-						</div>
-					</details>
 				)}
 			</div>
 		</div>

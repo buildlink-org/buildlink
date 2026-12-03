@@ -1,10 +1,11 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Briefcase, ChevronDown, ChevronUp } from "lucide-react"
 import ExperienceEditDialog from "@/components/profile-sections/ExperienceEditDialog"
 import { Experiences, UserProfile } from "@/types"
 import EmptyState from "@/components/profile/EmptyState"
 import EditIconButton from "@/components/profile/EditIconButton"
+import { sortByMostRecent } from "./profileEntryOrdering"
 
 interface ExperienceSectionProps {
 	profile: UserProfile
@@ -24,16 +25,32 @@ const experienceDate = (exp: Experiences): string | null => {
 
 const ExperienceSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = false }: ExperienceSectionProps) => {
 	const [isExpanded, setIsExpanded] = useState(false)
-	const experiences = (profile.experiences || []).filter(
+	const [selectedExperience, setSelectedExperience] = useState(0)
+	useEffect(() => setSelectedExperience(0), [profile.experiences])
+	const userType = profile.user_type?.toLowerCase() || "student"
+	const savedExperiences = (profile.experiences || []).filter(
 		(exp) => exp?.title || exp?.company
 	)
+	const experiences = userType === "professional"
+		? sortByMostRecent(savedExperiences, (exp) => {
+			const entry = exp as Record<string, string | undefined>
+			return [
+				entry.endDate,
+				entry.end_date,
+				entry.startDate,
+				entry.start_date,
+				entry.duration,
+				entry.timeline,
+			]
+		}).slice(0, 5)
+		: savedExperiences
 	const defaultLimit =2
 	const limit = isExpanded ? experiences.length : (maxVisible ?? defaultLimit)
 	const visibleExperiences = experiences.slice(0, limit)
 	const hasMore = experiences.length > limit
 	const hiddenCount = experiences.length - limit
 
-	const userType = profile.user_type?.toLowerCase() || "student"
+	const isProfessional = userType === "professional"
 	const colorTheme = userType === "company"
 		? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50"
 		: userType === "professional"
@@ -71,6 +88,48 @@ const ExperienceSection = ({ profile, handleProfileUpdate, maxVisible, canEdit =
 				</div>
 				<div className="space-y-1">
 					{experiences.length > 0 ? (
+						isProfessional ? (
+							<div className="space-y-3">
+								{experiences[selectedExperience] && (
+									<div className="flex items-center gap-3 rounded-lg border border-border/50 bg-card/60 p-3">
+										<div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconBg}`}>
+											<Briefcase className={`h-5 w-5 ${iconText}`} aria-hidden="true" />
+										</div>
+										<div className="min-w-0 flex-1">
+											<div className="flex flex-wrap items-baseline gap-x-2">
+												{experiences[selectedExperience].title && (
+													<h3 className="font-semibold text-foreground">{experiences[selectedExperience].title}</h3>
+												)}
+												{experiences[selectedExperience].company && (
+													<span className="text-sm text-muted-foreground">{experiences[selectedExperience].company}</span>
+												)}
+											</div>
+											{experienceDate(experiences[selectedExperience]) && (
+												<p className="mt-0.5 text-xs text-muted-foreground">{experienceDate(experiences[selectedExperience])}</p>
+											)}
+										</div>
+									</div>
+								)}
+								{experiences.length > 1 && (
+									<div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Select professional experience">
+										{experiences.map((exp, index) => (
+											<button
+												key={`${exp.title || exp.company || "experience"}-${index}`}
+												type="button"
+												aria-pressed={selectedExperience === index}
+												onClick={() => setSelectedExperience(index)}
+												className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors ${
+													selectedExperience === index
+														? "border-professional-300 bg-professional-100 font-medium text-professional-900 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-100"
+														: "border-border bg-background text-muted-foreground hover:bg-accent"
+												}`}>
+												{experienceDate(exp) || exp.title || exp.company || `Entry ${index + 1}`}
+											</button>
+										))}
+									</div>
+								)}
+							</div>
+						) : (
 						<>
 							{visibleExperiences.map((exp, index) => {
 								const date = experienceDate(exp)
@@ -116,11 +175,13 @@ const ExperienceSection = ({ profile, handleProfileUpdate, maxVisible, canEdit =
 								</button>
 							)}
 						</>
+						)
 					) : (
 						<EmptyState
-							icon={<Briefcase className="h-5 w-5" />}
+							icon={isProfessional && canEdit ? undefined : <Briefcase className="h-5 w-5" />}
 							title={canEdit ? "Add your experience" : "No professional experience listed yet"}
-							description={canEdit ? "Add your current role or most relevant experience. Focus on what you contributed and what you learned." : "Professional experience has not been added yet."}
+							description={isProfessional && canEdit ? "" : canEdit ? "Add your current role or most relevant experience. Focus on what you contributed and what you learned." : "Professional experience has not been added yet."}
+							className={isProfessional && canEdit ? "border-0 bg-transparent px-3 py-1" : ""}
 						/>
 					)}
 				</div>

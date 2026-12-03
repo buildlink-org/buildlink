@@ -205,7 +205,7 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 		return (
 			<Card>
 				<CardContent className="py-5">
-					<SectionHeader title="Recommendations" />
+					<SectionHeader title="Suggested For You" />
 					<div className="space-y-3">
 						{[0, 1, 2].map((i) => (
 							<div key={i} className="flex items-center gap-3">
@@ -227,7 +227,7 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 		return (
 			<Card>
 				<CardContent className="py-5">
-					<SectionHeader title="Recommendations" />
+					<SectionHeader title="Suggested For You" />
 					<div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
 						<AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
 						<span className="min-w-0 flex-1">{error}</span>
@@ -246,7 +246,7 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 		return showEmpty ? (
 			<Card>
 				<CardContent className="py-5">
-					<SectionHeader title="Recommendations" description="Profiles connected by skills, profession, or organization" />
+					<SectionHeader title="Suggested For You" description="Profiles connected by skills, profession, or organization" />
 					<p className="mt-3 text-sm text-muted-foreground">No related profiles to recommend yet.</p>
 				</CardContent>
 			</Card>
@@ -257,7 +257,7 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 		<Card>
 			<CardContent className="py-5">
 				<div className="mb-3 flex items-center justify-between">
-					<SectionHeader title="Recommendations" description="Profiles connected by skills, profession, or organization" />
+					<SectionHeader title="Suggested For You" description="Profiles connected by skills, profession, or organization" />
 					<Button variant="ghost" size="sm" className="shrink-0" onClick={() => scrollRef.current?.scrollBy({ left: 300, behavior: "smooth" })}>
 						More <ChevronRight className="ml-1 h-4 w-4" />
 					</Button>
