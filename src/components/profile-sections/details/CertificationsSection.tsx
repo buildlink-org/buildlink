@@ -1,10 +1,11 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
-import { Award, BadgeCheck, ChevronDown, ChevronUp } from "lucide-react"
+import { Award, ChevronDown, ChevronUp } from "lucide-react"
 import CertificationsEditDialog from "@/components/profile-sections/CertificationsEditDialog"
-import { UserProfile } from "@/types"
+import { Certification, UserProfile } from "@/types"
 import EmptyState from "@/components/profile/EmptyState"
 import EditIconButton from "@/components/profile/EditIconButton"
+import { sortByMostRecent } from "./profileEntryOrdering"
 
 interface CertificationsSectionProps {
 	profile: UserProfile
@@ -13,29 +14,24 @@ interface CertificationsSectionProps {
 	canEdit?: boolean
 }
 
-/** Legacy + current credential shape. */
-type Cert = {
-	name?: string
-	issuer?: string
-	date?: string
-	description?: string
-	credential_id?: string
-	url?: string
-	credential_url?: string
-}
-
 const CertificationsSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = false }: CertificationsSectionProps) => {
 	const [isExpanded, setIsExpanded] = useState(false)
-	const certifications = ((profile.certifications || []) as Cert[]).filter(
-		(cert) => cert && (cert.name || cert.issuer)
-	)
+	const [selectedCertification, setSelectedCertification] = useState(0)
+	useEffect(() => setSelectedCertification(0), [profile.certifications])
+	const userType = profile.user_type?.toLowerCase() || "student"
+	const savedCertifications: Certification[] = (profile.certifications || []).flatMap((cert) =>
+		typeof cert === "string" ? [{ name: cert }] : cert ? [cert] : [],
+	).filter((cert) => cert.name || cert.issuer)
+	const certifications = userType === "professional"
+		? sortByMostRecent(savedCertifications, (cert) => [cert.date]).slice(0, 5)
+		: savedCertifications
 	const defaultLimit = 2
 	const limit = isExpanded ? certifications.length : (maxVisible ?? defaultLimit)
 	const visibleCerts = certifications.slice(0, limit)
 	const hasMore = certifications.length > limit
 	const hiddenCount = certifications.length - limit
 
-	const userType = profile.user_type?.toLowerCase() || "student"
+	const isProfessional = userType === "professional"
 	const colorTheme = userType === "company"
 		? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50"
 		: userType === "professional"
@@ -74,6 +70,48 @@ const CertificationsSection = ({ profile, handleProfileUpdate, maxVisible, canEd
 				</div>
 				<div className="space-y-1">
 					{certifications.length > 0 ? (
+						isProfessional ? (
+							<div className="space-y-3">
+								{certifications[selectedCertification] && (
+									<div className="flex items-center gap-3 rounded-lg border border-border/50 bg-card/60 p-3">
+										<div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${iconBg}`}>
+											<Award className={`h-5 w-5 ${iconText}`} aria-hidden="true" />
+										</div>
+										<div className="min-w-0 flex-1">
+											<div className="flex flex-wrap items-baseline gap-x-2">
+												{certifications[selectedCertification].name && (
+													<h3 className="font-semibold text-foreground">{certifications[selectedCertification].name}</h3>
+												)}
+												{certifications[selectedCertification].issuer && (
+													<span className="text-sm text-muted-foreground">{certifications[selectedCertification].issuer}</span>
+												)}
+											</div>
+											{certifications[selectedCertification].date && (
+												<p className="mt-0.5 text-xs text-muted-foreground">{certifications[selectedCertification].date}</p>
+											)}
+										</div>
+									</div>
+								)}
+								{certifications.length > 1 && (
+									<div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Select licenses and certifications">
+										{certifications.map((cert, index) => (
+											<button
+												key={`${cert.name || cert.issuer || "cert"}-${index}`}
+												type="button"
+												aria-pressed={selectedCertification === index}
+												onClick={() => setSelectedCertification(index)}
+												className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors ${
+													selectedCertification === index
+														? "border-professional-300 bg-professional-100 font-medium text-professional-900 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-100"
+														: "border-border bg-background text-muted-foreground hover:bg-accent"
+												}`}>
+												{cert.date || cert.name || cert.issuer || `Entry ${index + 1}`}
+											</button>
+										))}
+									</div>
+								)}
+							</div>
+						) : (
 						<>
 							{visibleCerts.map((cert, index) => {
 								const credentialUrl = cert.url || cert.credential_url
@@ -136,11 +174,13 @@ const CertificationsSection = ({ profile, handleProfileUpdate, maxVisible, canEd
 								</button>
 							)}
 						</>
+						)
 					) : (
 						<EmptyState
-							icon={<Award className="h-5 w-5" />}
+							icon={isProfessional && canEdit ? undefined : <Award className="h-5 w-5" />}
 							title={canEdit ? "Add your licences & certifications" : "No licences or certifications listed yet"}
-							description={canEdit ? "Add professional credentials with the issuing organization, date, and credential ID to build trust." : "Professional credentials have not been added yet."}
+							description={isProfessional && canEdit ? "" : canEdit ? "Add professional credentials with the issuing organization, date, and credential ID to build trust." : "Professional credentials have not been added yet."}
+							className={isProfessional && canEdit ? "border-0 bg-transparent px-3 py-1" : ""}
 						/>
 					)}
 				</div>

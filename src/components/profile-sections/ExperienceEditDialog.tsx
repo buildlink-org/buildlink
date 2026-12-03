@@ -9,6 +9,8 @@ import { useToast } from "@/hooks/use-toast"
 import ExperienceFormFields from "./ExperienceFormFields"
 import ExperienceList from "./ExperienceList"
 
+const MAX_EXPERIENCE_ENTRIES = 5
+
 interface Experience {
 	title: string
 	company: string
@@ -51,6 +53,7 @@ const ExperienceEditDialog = ({ children, currentProfile, onProfileUpdated }: Ex
 	}, [open, currentProfile])
 
 	const addExperience = () => {
+		if (experiences.length >= MAX_EXPERIENCE_ENTRIES) return
 		if (newExperience.title.trim() && newExperience.company.trim() && newExperience.duration.trim()) {
 			setExperiences([...experiences, { ...newExperience }])
 			setNewExperience({
@@ -148,6 +151,7 @@ const ExperienceEditDialog = ({ children, currentProfile, onProfileUpdated }: Ex
 					className="space-y-6">
 					<div className="space-y-4 rounded-md border p-4">
 						<Label className="text-base font-semibold">Add New Experience</Label>
+						<p className="text-xs text-muted-foreground">Add up to 5 entries. Remove an entry to make room.</p>
 						<ExperienceFormFields
 							experience={newExperience}
 							onChange={setNewExperience}
@@ -158,7 +162,7 @@ const ExperienceEditDialog = ({ children, currentProfile, onProfileUpdated }: Ex
 							onClick={addExperience}
 							variant="outline"
 							className="w-full"
-							disabled={!newExperience.title.trim() || !newExperience.company.trim() || !newExperience.duration.trim()}>
+							disabled={experiences.length >= MAX_EXPERIENCE_ENTRIES || !newExperience.title.trim() || !newExperience.company.trim() || !newExperience.duration.trim()}>
 							<Plus className="mr-2 h-4 w-4" />
 							Add Experience
 						</Button>

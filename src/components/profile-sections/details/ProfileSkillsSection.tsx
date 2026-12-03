@@ -16,6 +16,7 @@ const ProfileSkillsSection = ({ profile, handleProfileUpdate, canEdit = false }:
 	const skills: Skill[] = convertAndSanitizeSkills(profile?.skills || []).slice(0, 5)
 
 	const userType = profile.user_type?.toLowerCase() || "student"
+	if (userType === "professional" && !canEdit && skills.length === 0) return null
 
 	let badgeClasses = "bg-[#fde68a] dark:bg-yellow-900 text-foreground border border-yellow-300 dark:border-yellow-700"
 	if (userType === "professional") {

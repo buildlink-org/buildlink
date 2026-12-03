@@ -9,6 +9,8 @@ import { useToast } from "@/hooks/use-toast"
 import EducationFormFields from "./EducationFormFields"
 import EducationList from "./EducationList"
 
+const MAX_EDUCATION_ENTRIES = 5
+
 interface Education {
 	degree: string
 	institution: string
@@ -72,6 +74,7 @@ const EducationEditDialog = ({ children, currentProfile, onProfileUpdated }: Edu
 		Boolean(edu.startDate?.trim() || edu.endDate?.trim() || edu.year?.trim())
 
 	const addEducation = () => {
+		if (education.length >= MAX_EDUCATION_ENTRIES) return
 		if (newEducation.degree.trim() && newEducation.institution.trim() && hasPeriod(newEducation)) {
 			setEducation([...education, { ...newEducation }])
 			setNewEducation({ degree: "", institution: "", startDate: "", endDate: "", fieldOfStudy: "", description: "" })
@@ -157,6 +160,7 @@ const EducationEditDialog = ({ children, currentProfile, onProfileUpdated }: Edu
 					className="space-y-6">
 					<div className="space-y-4 rounded-md border p-4">
 						<Label className="text-base font-semibold">Add New Education</Label>
+						<p className="text-xs text-muted-foreground">Add up to 5 entries. Remove an entry to make room.</p>
 						<EducationFormFields
 							education={newEducation}
 							onChange={setNewEducation}
@@ -168,6 +172,7 @@ const EducationEditDialog = ({ children, currentProfile, onProfileUpdated }: Edu
 							variant="outline"
 							className="w-full"
 							disabled={
+								education.length >= MAX_EDUCATION_ENTRIES ||
 								!newEducation.degree.trim() ||
 								!newEducation.institution.trim() ||
 								!(newEducation.startDate?.trim() || newEducation.endDate?.trim())

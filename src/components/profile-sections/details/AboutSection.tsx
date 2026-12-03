@@ -20,12 +20,14 @@ const AboutSection = ({ profile, handleProfileUpdate, noCard = false, publicProf
 			return (
 				<div className="space-y-2 text-muted-foreground">
 					<p className="italic">No professional bio available yet.</p>
-					<p>Share your course, your interests, and what you&apos;re working towards.</p>
+					{profile.user_type?.toLowerCase() !== "professional" && (
+						<p>Share your course, your interests, and what you&apos;re working towards.</p>
+					)}
 				</div>
 			)
 		}
 
-		const characterLimit = 220
+		const characterLimit = 200
 		const shouldTruncate = profile.bio.length > characterLimit
 		const displayText = isAboutExpanded || !shouldTruncate ? profile.bio : profile.bio.substring(0, characterLimit) + "..."
 
@@ -49,7 +51,7 @@ const AboutSection = ({ profile, handleProfileUpdate, noCard = false, publicProf
 		<div className="flex flex-1 flex-col">
 			<div className="mb-4 flex items-center justify-between">
 				<h2 className="text-lg font-semibold text-foreground">
-					{profile.user_type?.toLowerCase() === "professional" ? "About" : "Bio"}
+					Bio
 				</h2>
 				{!publicProfile && (
 					<AboutEditDialog

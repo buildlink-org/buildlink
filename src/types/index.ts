@@ -41,6 +41,16 @@ export type Experiences = {
 	description?: string
 }
 
+export type Certification = {
+	name?: string
+	issuer?: string
+	date?: string
+	description?: string
+	credential_id?: string
+	url?: string
+	credential_url?: string
+}
+
 export type BaseProfile = {
 	id: string
 	title: string
@@ -65,7 +75,7 @@ export type BaseProfile = {
 	experience?: string[]
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- legacy shape, kept as-is
 	Certification?: any[]
-	certifications?: string[]
+	certifications?: string[] | Certification[]
 	profile_completion_score?: number
 }
 
@@ -99,11 +109,7 @@ export type ProfessionalProfile = BaseProfile & {
 	profession: string | null
 	organization: string | null
 	skills: string[]
-	certifications?: {
-		name?: string
-		issuer?: string
-		date?: string
-	}[]
+	certifications?: Certification[]
 	people?: People[]
 	products: Products[]
 	experiences?: Experiences[]

@@ -33,11 +33,7 @@ export const getProfileSubtitle = (profile: UserProfile): string | null => {
 	}
 
 	if (profile.user_type === "professional") {
-		return joinDistinctDetails([
-			profile.title || getProfessionLabel(profile),
-			profile.education_level,
-			profile.organization,
-		])
+		return profile.title?.trim() || null
 	}
 
 	return joinDistinctDetails([getProfessionLabel(profile), profile.locations?.[0]])

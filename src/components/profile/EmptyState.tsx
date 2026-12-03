@@ -23,7 +23,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, description, actio
 				</div>
 			)}
 			<p className="text-sm font-semibold text-foreground">{title}</p>
-			<p className="mt-1 max-w-sm text-xs text-muted-foreground sm:text-sm">{description}</p>
+			{description && <p className="mt-1 max-w-sm text-xs text-muted-foreground sm:text-sm">{description}</p>}
 			{action && <div className="mt-4">{action}</div>}
 		</div>
 	)

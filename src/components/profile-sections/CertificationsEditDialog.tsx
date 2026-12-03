@@ -8,6 +8,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { profileService } from '@/services/profileService';
 import { useToast } from '@/hooks/use-toast';
 
+const MAX_CERTIFICATION_ENTRIES = 5;
+
 interface Certification {
   name: string;
   issuer: string;
@@ -35,6 +37,7 @@ const CertificationsEditDialog = ({ children, currentProfile, onProfileUpdated }
   });
 
   const addCertification = () => {
+    if (certifications.length >= MAX_CERTIFICATION_ENTRIES) return;
     if (newCertification.name.trim() && newCertification.issuer.trim() && newCertification.date.trim()) {
       setCertifications([...certifications, { ...newCertification }]);
       setNewCertification({ name: '', issuer: '', date: '', credential_id: '' });
@@ -90,6 +93,7 @@ const CertificationsEditDialog = ({ children, currentProfile, onProfileUpdated }
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4 p-4 border rounded-md">
             <Label className="text-base font-semibold">Add New Certification</Label>
+            <p className="text-xs text-muted-foreground">Add up to 5 entries. Remove an entry to make room.</p>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="cert-name">Certification Name</Label>
@@ -135,7 +139,7 @@ const CertificationsEditDialog = ({ children, currentProfile, onProfileUpdated }
               onClick={addCertification} 
               variant="outline" 
               className="w-full"
-              disabled={!newCertification.name.trim() || !newCertification.issuer.trim() || !newCertification.date.trim()}
+              disabled={certifications.length >= MAX_CERTIFICATION_ENTRIES || !newCertification.name.trim() || !newCertification.issuer.trim() || !newCertification.date.trim()}
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Certification
