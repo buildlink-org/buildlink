@@ -127,7 +127,7 @@ filterType={activeTab}
 {hasHomeSuggestions && user && (
 <aside className="hidden min-w-0 lg:col-span-4 lg:block">
 <div className="sticky top-16">
-<SuggestedConnections profileId={user.id} />
+<SuggestedConnections profileId={user.id} showEmpty />
 </div>
 </aside>
 )}

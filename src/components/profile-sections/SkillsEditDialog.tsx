@@ -42,6 +42,7 @@ const SkillsEditDialog = ({
     convertAndSanitizeSkills(currentProfile?.skills || [])
   );
   const [newSkill, setNewSkill] = useState("");
+  const isCompany = currentProfile?.user_type === "company";
 
   const addSkill = () => {
     if (
@@ -117,20 +118,20 @@ const SkillsEditDialog = ({
 
       <DialogContent
         className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto"
-        description="Add or remove skills that showcase your expertise and specialization">
+        description={isCompany ? "Add or remove expertise areas that describe your company’s specializations" : "Add or remove skills that showcase your expertise and specialization"}>
         <DialogHeader>
-          <DialogTitle>Edit Skills & Specialization</DialogTitle>
+          <DialogTitle>{isCompany ? "Edit Expertise & Specialization" : "Edit Skills & Specialization"}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4">
-            <Label className="text-base font-medium">Add New Skill</Label>
+            <Label className="text-base font-medium">{isCompany ? "Add New Expertise" : "Add New Skill"}</Label>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div className="md:col-span-2">
                 <Input
                   value={newSkill}
                   onChange={(e) => setNewSkill(e.target.value)}
-                  placeholder="e.g., AutoCAD, Project Management"
+                  placeholder={isCompany ? "e.g., Structural Engineering, Project Management" : "e.g., AutoCAD, Project Management"}
                   list="built-environment-skills"
                   onKeyPress={(e) =>
                     e.key === "Enter" && (e.preventDefault(), addSkill())
@@ -144,11 +145,11 @@ const SkillsEditDialog = ({
                 <Plus className="mr-2 h-4 w-4" /> Add
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">Choose up to 5 skills. Start typing to see suggestions.</p>
+            <p className="text-xs text-muted-foreground">Choose up to 5 {isCompany ? "expertise areas" : "skills"}. Start typing to see suggestions.</p>
           </div>
 
           <div className="space-y-4">
-            <Label className="text-base font-medium">Your Skills ({skills.length}/{MAX_SKILLS})</Label>
+            <Label className="text-base font-medium">Your {isCompany ? "Expertise" : "Skills"} ({skills.length}/{MAX_SKILLS})</Label>
             <div className="space-y-3 max-h-80 overflow-y-auto">
               {skills.length > 0 ? (
                 skills.map((skill, index) => (
@@ -203,8 +204,7 @@ const SkillsEditDialog = ({
                 <div className="text-center py-8 text-gray-500">
                   <Star className="h-8 w-8 mx-auto mb-2 text-gray-400" />
                   <p>
-                    No skills added yet. Add some skills above to showcase your
-                    expertise.
+                    No {isCompany ? "expertise areas" : "skills"} added yet. Add some above to showcase your expertise.
                   </p>
                 </div>
               )}
@@ -219,7 +219,7 @@ const SkillsEditDialog = ({
               Cancel
             </Button>
             <Button type="submit" disabled={isLoading || skills.length > MAX_SKILLS}>
-              {isLoading ? "Updating..." : "Update Skills"}
+              {isLoading ? "Updating..." : isCompany ? "Update Expertise" : "Update Skills"}
             </Button>
           </div>
         </form>

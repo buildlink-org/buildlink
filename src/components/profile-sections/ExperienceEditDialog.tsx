@@ -10,6 +10,7 @@ import ExperienceFormFields from "./ExperienceFormFields"
 import ExperienceList from "./ExperienceList"
 
 const MAX_EXPERIENCE_ENTRIES = 5
+const MAX_STUDENT_EXPERIENCE_ENTRIES = 3
 
 interface Experience {
 	title: string
@@ -27,6 +28,9 @@ interface ExperienceEditDialogProps {
 const ExperienceEditDialog = ({ children, currentProfile, onProfileUpdated }: ExperienceEditDialogProps) => {
 	const { user } = useAuth()
 	const { toast } = useToast()
+	const maxEntries = currentProfile?.user_type?.toLowerCase() === "student"
+		? MAX_STUDENT_EXPERIENCE_ENTRIES
+		: MAX_EXPERIENCE_ENTRIES
 	const [open, setOpen] = useState(false)
 	const [isLoading, setIsLoading] = useState(false)
 
@@ -53,7 +57,7 @@ const ExperienceEditDialog = ({ children, currentProfile, onProfileUpdated }: Ex
 	}, [open, currentProfile])
 
 	const addExperience = () => {
-		if (experiences.length >= MAX_EXPERIENCE_ENTRIES) return
+		if (experiences.length >= maxEntries) return
 		if (newExperience.title.trim() && newExperience.company.trim() && newExperience.duration.trim()) {
 			setExperiences([...experiences, { ...newExperience }])
 			setNewExperience({
@@ -151,7 +155,7 @@ const ExperienceEditDialog = ({ children, currentProfile, onProfileUpdated }: Ex
 					className="space-y-6">
 					<div className="space-y-4 rounded-md border p-4">
 						<Label className="text-base font-semibold">Add New Experience</Label>
-						<p className="text-xs text-muted-foreground">Add up to 5 entries. Remove an entry to make room.</p>
+						<p className="text-xs text-muted-foreground">Add up to {maxEntries} entries. Remove an entry to make room.</p>
 						<ExperienceFormFields
 							experience={newExperience}
 							onChange={setNewExperience}
@@ -162,7 +166,7 @@ const ExperienceEditDialog = ({ children, currentProfile, onProfileUpdated }: Ex
 							onClick={addExperience}
 							variant="outline"
 							className="w-full"
-							disabled={experiences.length >= MAX_EXPERIENCE_ENTRIES || !newExperience.title.trim() || !newExperience.company.trim() || !newExperience.duration.trim()}>
+							disabled={experiences.length >= maxEntries || !newExperience.title.trim() || !newExperience.company.trim() || !newExperience.duration.trim()}>
 							<Plus className="mr-2 h-4 w-4" />
 							Add Experience
 						</Button>
@@ -205,6 +209,9 @@ const ExperienceEditDialog = ({ children, currentProfile, onProfileUpdated }: Ex
 					</div>
 
 					<div className="flex justify-end space-x-2 pt-4">
+						{experiences.length > maxEntries && (
+							<p className="mr-auto self-center text-xs text-destructive">Remove entries until you have {maxEntries} or fewer before saving.</p>
+						)}
 						<Button
 							type="button"
 							variant="outline"
@@ -213,7 +220,7 @@ const ExperienceEditDialog = ({ children, currentProfile, onProfileUpdated }: Ex
 						</Button>
 						<Button
 							type="submit"
-							disabled={isLoading }>
+							disabled={isLoading || experiences.length > maxEntries}>
 							{isLoading ? "Updating..." : "Update Experience"}
 						</Button>
 					</div>

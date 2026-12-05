@@ -31,6 +31,8 @@ export type Products = {
 	link?: string
 	title?: string
 	url?: string
+	type?: string
+	scope?: string
 }
 
 export type Experiences = {
@@ -150,7 +152,9 @@ export type CompanyProfile = BaseProfile & {
 	}[]
 	milestones?: {
 		title: string
+		description?: string
 		year?: string
+		timeline?: string
 	}[]
 	events?: {
 		name: string

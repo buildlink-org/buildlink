@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { ReactNode } from "react"
 import ProfileEditDialog from "@/components/ProfileEditDialog"
+import ExperienceEditDialog from "@/components/profile-sections/ExperienceEditDialog"
 
 const mocks = vi.hoisted(() => ({
 	updateProfile: vi.fn(),
@@ -46,6 +47,19 @@ describe("student profile editing", () => {
 	beforeEach(() => {
 		mocks.updateProfile.mockReset().mockResolvedValue({ error: null })
 		mocks.toast.mockReset()
+	})
+
+	it("limits student experience to three entries and descriptions to 200 characters", () => {
+		render(
+			<ExperienceEditDialog currentProfile={{ user_type: "student", experiences: [] }}>
+				<button type="button">Edit Experience</button>
+			</ExperienceEditDialog>,
+		)
+
+		fireEvent.click(screen.getByRole("button", { name: "Edit Experience" }))
+
+		expect(screen.getByText("Add up to 3 entries. Remove an entry to make room.")).toBeInTheDocument()
+		expect(screen.getByLabelText("Description (200 max.)")).toHaveAttribute("maxLength", "200")
 	})
 
 	it("saves a trimmed institution and the signup education-level value", async () => {

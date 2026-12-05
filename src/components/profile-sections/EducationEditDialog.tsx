@@ -10,6 +10,7 @@ import EducationFormFields from "./EducationFormFields"
 import EducationList from "./EducationList"
 
 const MAX_EDUCATION_ENTRIES = 5
+const MAX_STUDENT_EDUCATION_ENTRIES = 3
 
 interface Education {
 	degree: string
@@ -52,6 +53,9 @@ interface EducationEditDialogProps {
 const EducationEditDialog = ({ children, currentProfile, onProfileUpdated }: EducationEditDialogProps) => {
 	const { user } = useAuth()
 	const { toast } = useToast()
+	const maxEntries = currentProfile?.user_type?.toLowerCase() === "student"
+		? MAX_STUDENT_EDUCATION_ENTRIES
+		: MAX_EDUCATION_ENTRIES
 	const [open, setOpen] = useState(false)
 	const [isLoading, setIsLoading] = useState(false)
 	const [education, setEducation] = useState<Education[]>(
@@ -74,7 +78,7 @@ const EducationEditDialog = ({ children, currentProfile, onProfileUpdated }: Edu
 		Boolean(edu.startDate?.trim() || edu.endDate?.trim() || edu.year?.trim())
 
 	const addEducation = () => {
-		if (education.length >= MAX_EDUCATION_ENTRIES) return
+		if (education.length >= maxEntries) return
 		if (newEducation.degree.trim() && newEducation.institution.trim() && hasPeriod(newEducation)) {
 			setEducation([...education, { ...newEducation }])
 			setNewEducation({ degree: "", institution: "", startDate: "", endDate: "", fieldOfStudy: "", description: "" })
@@ -160,7 +164,7 @@ const EducationEditDialog = ({ children, currentProfile, onProfileUpdated }: Edu
 					className="space-y-6">
 					<div className="space-y-4 rounded-md border p-4">
 						<Label className="text-base font-semibold">Add New Education</Label>
-						<p className="text-xs text-muted-foreground">Add up to 5 entries. Remove an entry to make room.</p>
+						<p className="text-xs text-muted-foreground">Add up to {maxEntries} entries. Remove an entry to make room.</p>
 						<EducationFormFields
 							education={newEducation}
 							onChange={setNewEducation}
@@ -172,7 +176,7 @@ const EducationEditDialog = ({ children, currentProfile, onProfileUpdated }: Edu
 							variant="outline"
 							className="w-full"
 							disabled={
-								education.length >= MAX_EDUCATION_ENTRIES ||
+								education.length >= maxEntries ||
 								!newEducation.degree.trim() ||
 								!newEducation.institution.trim() ||
 								!(newEducation.startDate?.trim() || newEducation.endDate?.trim())
@@ -219,6 +223,9 @@ const EducationEditDialog = ({ children, currentProfile, onProfileUpdated }: Edu
 						/>
 					</div>
 					<div className="flex justify-end space-x-2 pt-4">
+						{education.length > maxEntries && (
+							<p className="mr-auto self-center text-xs text-destructive">Remove entries until you have {maxEntries} or fewer before saving.</p>
+						)}
 						<Button
 							type="button"
 							variant="outline"
@@ -227,7 +234,7 @@ const EducationEditDialog = ({ children, currentProfile, onProfileUpdated }: Edu
 						</Button>
 						<Button
 							type="submit"
-							disabled={isLoading}>
+							disabled={isLoading || education.length > maxEntries}>
 							{isLoading ? "Updating..." : "Update Education"}
 						</Button>
 					</div>

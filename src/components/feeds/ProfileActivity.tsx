@@ -7,9 +7,10 @@ import { getFilenameFromUrl } from "@/lib/utils";
 interface ProfileActivityProps {
   userPosts: any[];
   noCard?: boolean;
+  userType?: string;
 }
 
-const ProfileActivity = ({ userPosts, noCard = false }: ProfileActivityProps) => {
+const ProfileActivity = ({ userPosts, noCard = false, userType }: ProfileActivityProps) => {
   const renderActivityItem = (post: any) => {
     const postImages = parsePostImages(post.image_url);
 
@@ -112,10 +113,8 @@ const ProfileActivity = ({ userPosts, noCard = false }: ProfileActivityProps) =>
         ) : (
           <div className="text-center py-8 flex-1 flex flex-col justify-center">
             <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-foreground mb-2">No posts yet</h3>
-            <p className="text-muted-foreground">
-              Start sharing your thoughts and experiences with the community
-            </p>
+            <h3 className="text-lg font-semibold text-foreground mb-2">{userType === "company" ? "This company hasn’t shared posts yet" : "No posts yet"}</h3>
+            {userType !== "company" && <p className="text-muted-foreground">Start sharing your thoughts and experiences with the community</p>}
           </div>
         )}
       </div>

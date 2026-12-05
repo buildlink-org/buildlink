@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useAuth } from "@/contexts/AuthContext"
 import { publicProfileService } from "@/services/publicProfileService"
 import { useToast } from "@/hooks/use-toast"
-import { UserProfile } from "@/types"
+import { CompanyProfile, UserProfile } from "@/types"
 import { connectionsService } from "@/services/connectionsService"
 import { postsService } from "@/services/postsService"
 import { useMessagingStore } from "@/stores/messagingStore"
@@ -356,14 +356,13 @@ const renderButtons = () => {
   const subtitle = isProfessionalProfile
     ? [profile.title?.trim(), profile.organization?.trim()].filter(Boolean).join(" - ") || null
     : getProfileSubtitle(profile)
-  const professions = Array.isArray(profile.profession)
-    ? profile.profession
-    : profile.profession
-      ? [profile.profession]
-      : []
+  const hasStudentExperience = profile.experiences?.some((experience) => experience?.title || experience?.company) || false
+  const hasStudentCertifications = profile.certifications?.some((certification) =>
+    typeof certification === "string" ? certification.trim().length > 0 : Boolean(certification?.name || certification?.issuer),
+  ) || false
 
   return (
-    <div className={`core-vertical-grid mx-auto w-full px-1 sm:px-0 ${isStudentProfile ? "max-w-3xl" : "max-w-7xl"}`}>
+    <div className="core-vertical-grid mx-auto w-full max-w-7xl px-1 sm:px-0">
 
       {/* ── PROFILE BANNER ─────────────────────────────────────────────── */}
       <Card className={isCompanyProfile ? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50" : profile.user_type === "professional" ? "border-professional-200 bg-professional-50 dark:border-professional-800 dark:bg-professional-900/50" : "border-student-200 bg-student-100 dark:border-student-800 dark:bg-student-900/50"}>
@@ -383,7 +382,7 @@ const renderButtons = () => {
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
               {!isOwner && renderButtons()}
-              {(isProfessionalProfile || Object.values(profile.social_links || {}).some(Boolean)) && (
+              {(isProfessionalProfile || isCompanyProfile || Object.values(profile.social_links || {}).some(Boolean)) && (
                 <Dialog>
                   <DialogTrigger asChild><Button variant="outline">Social Links</Button></DialogTrigger>
                   <DialogContent className="sm:max-w-md">
@@ -396,7 +395,7 @@ const renderButtons = () => {
           </div>
         </CardContent>
       </Card>
-      <div className={`grid min-w-0 gap-4 ${isProfessionalProfile ? "grid-cols-1 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start" : ""}`}>
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
         <div className="min-w-0 space-y-4">
           <AboutActivitySection
             publicProfile
@@ -412,25 +411,18 @@ const renderButtons = () => {
               <CertificationsSection profile={profile} />
             </>
           ) : isCompanyProfile ? (
-            <>
-              <EducationSection profile={profile} />
-              <CompanyProfileSections profile={profile} />
-            </>
+            <CompanyProfileSections profile={profile as CompanyProfile} />
           ) : (
             <>
+              {(!isStudentProfile || hasStudentExperience) && <ExperienceSection profile={profile} />}
               <EducationSection profile={profile} />
-              <ExperienceSection profile={profile} />
-              <CertificationsSection profile={profile} />
+              {(!isStudentProfile || hasStudentCertifications) && <CertificationsSection profile={profile} />}
             </>
           )}
         </div>
-        {isProfessionalProfile ? (
-          <aside className="min-w-0">
-            <SuggestedConnections profileId={profile.id} myProfessions={professions} showEmpty />
-          </aside>
-        ) : (
-          <SuggestedConnections profileId={profile.id} myProfessions={professions} showEmpty />
-        )}
+        <aside className="min-w-0">
+          <SuggestedConnections profileId={profile.id} showEmpty />
+        </aside>
       </div>
     </div>
   )

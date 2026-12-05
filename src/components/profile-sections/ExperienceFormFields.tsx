@@ -2,11 +2,13 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 interface Experience {
   title: string;
   company: string;
   duration: string;
+  description?: string;
 }
 
 interface ExperienceFormFieldsProps {
@@ -61,6 +63,19 @@ const ExperienceFormFields = ({
           maxLength={100}
           disabled={disabled}
         />
+      </div>
+      <div>
+        {showLabels && <Label htmlFor={`${idPrefix}-description`}>Description (200 max.)</Label>}
+        <Textarea
+          id={`${idPrefix}-description`}
+          aria-label={showLabels ? undefined : "Experience description"}
+          value={experience.description || ""}
+          onChange={(e) => onChange({ ...experience, description: e.target.value })}
+          placeholder="Describe your responsibilities and achievements"
+          maxLength={200}
+          disabled={disabled}
+        />
+        <p className="mt-1 text-xs text-muted-foreground">{experience.description?.length || 0}/200 characters</p>
       </div>
     </div>
   );
