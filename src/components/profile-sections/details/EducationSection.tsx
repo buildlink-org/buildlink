@@ -45,7 +45,9 @@ const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = 
 			: []
 	const educationEntries = userType === "professional"
 		? sortByMostRecent([...education, ...legacyEducation], (edu) => [edu.endDate, edu.startDate, edu.year]).slice(0, 5)
-		: [...education, ...legacyEducation]
+		: userType === "student"
+			? [...education, ...legacyEducation].slice(0, 3)
+			: [...education, ...legacyEducation]
 	const defaultLimit = 2
 	const limit = isExpanded ? educationEntries.length : (maxVisible ?? defaultLimit)
 	const visibleEducation = educationEntries.slice(0, limit)

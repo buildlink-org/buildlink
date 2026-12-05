@@ -43,7 +43,9 @@ const ExperienceSection = ({ profile, handleProfileUpdate, maxVisible, canEdit =
 				entry.timeline,
 			]
 		}).slice(0, 5)
-		: savedExperiences
+		: userType === "student"
+			? savedExperiences.slice(0, 3)
+			: savedExperiences
 	const defaultLimit =2
 	const limit = isExpanded ? experiences.length : (maxVisible ?? defaultLimit)
 	const visibleExperiences = experiences.slice(0, limit)

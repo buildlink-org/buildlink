@@ -14,14 +14,11 @@ import EmptyState from "@/components/profile/EmptyState"
 import { BookOpen, Users } from "lucide-react"
 import { CompanyProfile, UserProfile } from "@/types"
 import { connectionsService } from "@/services/connectionsService"
-import { publicProfileService } from "@/services/publicProfileService"
 import { useToast } from "@/hooks/use-toast"
 import { supabase } from "@/integrations/supabase/client"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import AboutActivitySection from "../profile-sections/details/AboutActivitySection"
 import SuggestedConnections from "@/components/profile/SuggestedConnections"
-import ShareProfileDialog from "@/components/profile/ShareProfileDialog"
-import { Share2 } from "lucide-react"
 import CompanyProfileSections from "@/components/profile/CompanyProfileSections"
 
 // ---------------------------------------------------------------------------
@@ -35,116 +32,20 @@ interface ConnectionProfileRow {
 }
 
 // ---------------------------------------------------------------------------
-// Right discovery rail: profile strength, visibility, connections
+// Right discovery rail: connections and suggested profiles
 // ---------------------------------------------------------------------------
 
 const ProfileRail = ({
 	profile,
 	connections,
 	connectionsLoading,
-	onChangeVisibility,
-	savingVisibility,
 }: {
 	profile: UserProfile
 	connections: ConnectionProfileRow[]
 	connectionsLoading: boolean
-	/** Fix #5 — working visibility control (persisted to the profiles table) */
-	onChangeVisibility: (visibility: "public" | "private" | "connections") => void
-	savingVisibility: boolean
 }) => {
-	const completion = profile.profile_completion_score || 0
-
-	const missing: string[] = []
-	if (!profile.bio) missing.push("a professional summary")
-	if (!profile.portfolio?.length) missing.push("a featured project")
-	if (!profile.skills?.length) missing.push("your skills")
-	if (!profile.experiences?.length) missing.push("your experience")
-
-	const visibilityLabel =
-		profile.profile_visibility === "private"
-			? "only you"
-			: profile.profile_visibility === "connections"
-				? "your connections"
-				: "everyone"
-
-	const myProfessions = useMemo(() => {
-		const p = (profile as { profession?: string | string[] | null }).profession
-		if (!p) return []
-		return Array.isArray(p) ? p.filter(Boolean) : [p]
-	}, [profile])
-
 	return (
 		<div className="space-y-5">
-			{/* Profile strength */}
-			<Card>
-				<CardContent className="p-5">
-					<SectionHeader title="Profile strength" />
-					<ProfileCompletionIndicator score={completion} showDetails={completion < 100} />
-					{completion < 100 && missing.length > 0 && (
-						<div className="mt-3 border-t border-border pt-3">
-							<p className="mb-2 text-xs font-medium text-muted-foreground">Completing these next helps you get found:</p>
-							<ul className="flex flex-wrap gap-1.5">
-								{missing.slice(0, 3).map((item) => (
-									<li key={item} className="rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground">
-										+ {item}
-									</li>
-								))}
-							</ul>
-						</div>
-					)}
-				</CardContent>
-			</Card>
-
-			{/* Profile visibility + share / public preview (report §8) */}
-			<Card>
-				<CardContent className="p-5">
-					<SectionHeader title="Profile visibility" description="Who can see your profile" />
-					{/* Fix #5 — working visibility control (persisted to the profiles table) */}
-					<label className="sr-only" htmlFor="profile-visibility">
-						Choose who can view your profile
-					</label>
-					<select
-						id="profile-visibility"
-						value={profile.profile_visibility || "public"}
-						onChange={(e) =>
-							onChangeVisibility(e.target.value as "public" | "private" | "connections")
-						}
-						disabled={savingVisibility}
-						className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm capitalize text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-					>
-						<option value="public">Public — {visibilityLabel === "everyone" ? visibilityLabel : "everyone"}</option>
-						<option value="connections">Connections only</option>
-						<option value="private">Private — only you</option>
-					</select>
-					<p className="mt-2 text-[11px] leading-snug text-muted-foreground">
-						{savingVisibility
-							? "Saving…"
-							: `Currently visible to ${visibilityLabel}.`}
-					</p>
-					<div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
-						<ShareProfileDialog
-							profileId={profile.id}
-							profileName={profile.full_name}
-							trigger={
-								<button
-									type="button"
-									className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-									<Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-									Share profile
-								</button>
-							}
-						/>
-						<a
-							href={`/profile/${profile.id}`}
-							target="_blank"
-							rel="noreferrer"
-							className="text-xs font-medium text-primary hover:underline">
-							View public profile
-						</a>
-					</div>
-				</CardContent>
-			</Card>
-
 			{/* Connections preview */}
 			<Card>
 				<CardContent className="py-5">
@@ -188,7 +89,7 @@ const ProfileRail = ({
 			</Card>
 
 			{/* Suggested connections — self-hiding when there are no suggestions */}
-			<SuggestedConnections profileId={profile.id} myProfessions={myProfessions} />
+			<SuggestedConnections profileId={profile.id} showEmpty />
 		</div>
 	)
 }
@@ -200,33 +101,7 @@ const ProfileBoard = () => {
 	const [connectionsLoading, setConnectionsLoading] = useState(false)
 	const [staffCount, setStaffCount] = useState<number | null>(null)
 	const [staffCountLoading, setStaffCountLoading] = useState(false)
-	// Fix #5 — working profile visibility control
-	const [savingVisibility, setSavingVisibility] = useState(false)
 	const { toast } = useToast()
-
-	const handleChangeVisibility = async (
-		visibility: "public" | "private" | "connections"
-	) => {
-		setSavingVisibility(true)
-		const { error } = await publicProfileService.updateProfileVisibility(visibility)
-		setSavingVisibility(false)
-		if (error) {
-			toast({
-				title: "Update failed",
-				description: "We couldn't change your profile visibility. Please try again.",
-				variant: "destructive",
-			})
-			return
-		}
-		toast({
-			title: "Visibility updated",
-			description: `Your profile is now visible to ${
-				visibility === "public" ? "everyone" : visibility === "connections" ? "your connections" : "only you"
-			}.`,
-			variant: "default",
-		})
-		handleProfileUpdate()
-	}
 
 	// Load accepted connections once the profile is known (single fetch, shared by stats + rail)
 	useEffect(() => {
@@ -303,10 +178,7 @@ const ProfileBoard = () => {
 	}
 
 	const userType = profile.user_type?.toLowerCase() || "student"
-	const isStudent = userType === "student"
-	const isProfessional = userType === "professional"
 	const isCompany = userType === "company"
-	const profileWidth = isStudent ? "max-w-3xl" : "max-w-7xl"
 	const portfolio = Array.isArray(profile.portfolio) ? profile.portfolio : []
 	const completion = profile.profile_completion_score || 0
 	const summaryTone = isCompany
@@ -316,7 +188,7 @@ const ProfileBoard = () => {
 			: { bg: "bg-student-100 dark:bg-student-900/50", text: "text-student-700 dark:text-student-300" }
 
 	return (
-		<div className={`core-vertical-grid mx-auto w-full px-1 sm:px-0 ${profileWidth}`}>
+		<div className="core-vertical-grid mx-auto w-full max-w-7xl px-1 sm:px-0">
 			{/* Identity header */}
 			<ProfileHeader
 				profile={profile}
@@ -363,7 +235,7 @@ const ProfileBoard = () => {
 				</Card>
 			</div>
 
-			<div className={`grid min-w-0 gap-4 ${isStudent ? "grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start"}`}>
+			<div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
 				<div className="min-w-0 space-y-4 sm:space-y-6">
 					<AboutActivitySection
 						profile={profile}
@@ -387,11 +259,6 @@ const ProfileBoard = () => {
 								profile={profile as CompanyProfile}
 								canEdit
 								onProfileUpdated={handleProfileUpdate}
-							/>
-							<ProfileEducation
-								canEdit
-								profile={profile}
-								handleProfileUpdate={handleProfileUpdate}
 							/>
 						</>
 					) : (
@@ -428,17 +295,13 @@ const ProfileBoard = () => {
 						</>
 					)}
 				</div>
-				{!isStudent && (
-					<aside className="min-w-0">
-						<ProfileRail
-							profile={profile}
-							connections={connections}
-							connectionsLoading={connectionsLoading}
-							onChangeVisibility={handleChangeVisibility}
-							savingVisibility={savingVisibility}
-						/>
-					</aside>
-				)}
+				<aside className="min-w-0">
+					<ProfileRail
+						profile={profile}
+						connections={connections}
+						connectionsLoading={connectionsLoading}
+					/>
+				</aside>
 			</div>
 		</div>
 	)

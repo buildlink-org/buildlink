@@ -69,6 +69,7 @@ const AboutActivitySection = ({ profile, userPosts, handleProfileUpdate, publicP
 					<ProfileActivity
 					userPosts={userPosts}
 					noCard={true}
+					userType={userType}
 					/>
 				</TabsContent>
 			</Tabs>

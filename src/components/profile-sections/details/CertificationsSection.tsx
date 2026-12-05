@@ -24,7 +24,9 @@ const CertificationsSection = ({ profile, handleProfileUpdate, maxVisible, canEd
 	).filter((cert) => cert.name || cert.issuer)
 	const certifications = userType === "professional"
 		? sortByMostRecent(savedCertifications, (cert) => [cert.date]).slice(0, 5)
-		: savedCertifications
+		: userType === "student"
+			? savedCertifications.slice(0, 3)
+			: savedCertifications
 	const defaultLimit = 2
 	const limit = isExpanded ? certifications.length : (maxVisible ?? defaultLimit)
 	const visibleCerts = certifications.slice(0, limit)

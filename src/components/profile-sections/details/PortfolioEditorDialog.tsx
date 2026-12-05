@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Plus, BadgePlus, X, Image as ImageIcon, Upload } from "lucide-react";
+import { Plus, BadgePlus, X, Image as ImageIcon, Upload, ArrowDown, ArrowUp } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
 import { PortfolioItem } from "@/types";
@@ -19,6 +19,7 @@ interface PortfolioEditorDialogProps {
   onPortfolioAdd?: (item: PortfolioItem) => void;
   asIconButton?: boolean;
   disabled?: boolean;
+  companyMode?: boolean;
 }
 
 // Built-environment discipline taxonomy (report §15)
@@ -50,6 +51,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
   onPortfolioAdd,
   asIconButton = false,
   disabled = false,
+  companyMode = false,
 }) => {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<number>(0);
@@ -91,7 +93,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
   const updatePortfolio = async (newPortfolio: PortfolioItem[]): Promise<boolean> => {
     const { error } = await portfolioService.save(profileId, newPortfolio);
     if (error) {
-      setError("We couldn't save your project. Please try again.");
+      setError(`We couldn't save your ${companyMode ? "featured item" : "project"}. Please try again.`);
       return false;
     }
     return true;
@@ -142,6 +144,19 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
     if (fileInput.current) {
       fileInput.current.value = '';
     }
+  };
+
+  const moveSelectedFile = (index: number, offset: -1 | 1) => {
+    const nextIndex = index + offset;
+    if (nextIndex < 0 || nextIndex >= selectedFiles.length) return;
+    setSelectedFiles((files) => {
+      const reordered = [...files];
+      [reordered[index], reordered[nextIndex]] = [reordered[nextIndex], reordered[index]];
+      return reordered;
+    });
+    setSelectedThumbnailIndex((current) =>
+      current === index ? nextIndex : current === nextIndex ? index : current,
+    );
   };
 
   const handleThumbnailUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -368,10 +383,12 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
         <DialogHeader className="mb-1">
           <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
             <BadgePlus className="h-5 w-5 text-primary shrink-0" />
-            Add New Portfolio Project
+            {companyMode ? "Add a Featured Item" : "Add New Portfolio Project"}
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm">
-            Upload images or PDFs, or link to an external project. Add a title and optional thumbnail.
+            {companyMode
+              ? "Upload images or PDFs, or link to an external item. Add a title and optional cover image."
+              : "Upload images or PDFs, or link to an external project. Add a title and optional thumbnail."}
           </DialogDescription>
         </DialogHeader>
 
@@ -414,6 +431,28 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
                   <p className="truncate text-sm font-medium text-foreground">{file.name}</p>
                   <p className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(0)} KB</p>
                 </div>
+                {selectedFiles.length > 1 && (
+                  <div className="flex shrink-0">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={index === 0 || uploading || disabled}
+                      aria-label={`Move ${file.name} up`}
+                      onClick={(event) => { event.stopPropagation(); moveSelectedFile(index, -1); }}>
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={index === selectedFiles.length - 1 || uploading || disabled}
+                      aria-label={`Move ${file.name} down`}
+                      onClick={(event) => { event.stopPropagation(); moveSelectedFile(index, 1); }}>
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={(e) => { e.stopPropagation(); removeSelectedFile(index); }}
@@ -448,7 +487,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
           )}
 
           {portfolioList.length >= 3 && (
-            <p className="mt-1.5 text-xs text-destructive">Portfolio limit reached (3/3). Remove an item to add a new one.</p>
+            <p className="mt-1.5 text-xs text-destructive">{companyMode ? "Featured items limit reached (3/3)." : "Portfolio limit reached (3/3). Remove an item to add a new one."}</p>
           )}
           {portfolioList.length > 0 && portfolioList.length < 3 && (
             <p className="mt-1.5 text-xs text-blue-500 dark:text-blue-400">{portfolioList.length} items uploaded</p>
@@ -486,92 +525,104 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
 
         {(selectedFiles.length > 0 || linkURL.trim() !== "") && (
           <div className="mt-4">
-            <label className="block text-sm font-semibold mb-1.5 text-foreground">Project name</label>
+            <label htmlFor="portfolio-item-title" className="block text-sm font-semibold mb-1.5 text-foreground">{companyMode ? "Item title" : "Project name"}</label>
             <input
+              id="portfolio-item-title"
               type="text"
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
-              placeholder={selectedFiles.length ? selectedFiles[0].name.replace(/\.[^/.]+$/, "") : "e.g., My Project"}
+              placeholder={selectedFiles.length ? selectedFiles[0].name.replace(/\.[^/.]+$/, "") : companyMode ? "e.g., Featured item" : "e.g., My Project"}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={uploading || disabled}
               maxLength={MAX_PORTFOLIO_DESCRIPTION_LENGTH}
             />
-            <p className="text-xs text-muted-foreground mt-1">This name appears on your portfolio card.</p>
+            <p className="text-xs text-muted-foreground mt-1">{companyMode ? "This title appears on your Featured card." : "This name appears on your portfolio card."}</p>
           </div>
         )}
 
         {/* ── Project details (optional but high-value) ── */}
         {(selectedFiles.length > 0 || linkURL.trim() !== "") && (
           <div className="mt-4 space-y-3 rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-sm font-semibold text-foreground">
-              Project details <span className="font-normal text-muted-foreground">(optional — helps you get discovered)</span>
-            </p>
-
-            <textarea
-              value={desc}
-              onChange={(e) => setDesc(e.target.value)}
-              placeholder="What did you deliver on this project? What was the outcome?"
-              rows={2}
-              maxLength={100}
-              className={`${inputClass} h-20 resize-y`}
-              disabled={uploading || disabled}
-            />
-
-            <input
-              type="text"
-              value={projectRole}
-              onChange={(e) => setProjectRole(e.target.value)}
-              placeholder="Your role — e.g. Project Coordinator"
-              maxLength={60}
-              className={inputClass}
-              disabled={uploading || disabled}
-            />
-
-            <input
-              type="text"
-              value={projectLocation}
-              onChange={(e) => setProjectLocation(e.target.value)}
-              placeholder="Location — e.g. Nairobi, Kenya"
-              maxLength={80}
-              className={inputClass}
-              disabled={uploading || disabled}
-            />
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <select
-                value={projectType}
-                onChange={(e) => setProjectType(e.target.value)}
-                className={inputClass}
+            {!companyMode && (
+              <>
+                <p className="text-sm font-semibold text-foreground">
+                  Project details <span className="font-normal text-muted-foreground">(optional — helps you get discovered)</span>
+                </p>
+                <textarea
+                  aria-label="Project description"
+                  value={desc}
+                  onChange={(e) => setDesc(e.target.value)}
+                  placeholder="What did you deliver on this project? What was the outcome?"
+                  rows={2}
+                  maxLength={MAX_PORTFOLIO_DESCRIPTION_LENGTH}
+                  className={`${inputClass} h-20 resize-y`}
+                  disabled={uploading || disabled}
+                />
+                <input
+                  type="text"
+                  value={projectRole}
+                  onChange={(e) => setProjectRole(e.target.value)}
+                  placeholder="Your role — e.g. Project Coordinator"
+                  maxLength={60}
+                  className={inputClass}
+                  disabled={uploading || disabled}
+                />
+                <input
+                  type="text"
+                  value={projectLocation}
+                  onChange={(e) => setProjectLocation(e.target.value)}
+                  placeholder="Location — e.g. Nairobi, Kenya"
+                  maxLength={80}
+                  className={inputClass}
+                  disabled={uploading || disabled}
+                />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <select
+                    value={projectType}
+                    onChange={(e) => setProjectType(e.target.value)}
+                    className={inputClass}
+                    disabled={uploading || disabled}
+                    aria-label="Project discipline">
+                    <option value="">Project discipline</option>
+                    {PROJECT_TYPES.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={projectStatus}
+                    onChange={(e) => setProjectStatus(e.target.value)}
+                    className={inputClass}
+                    disabled={uploading || disabled}
+                    aria-label="Project status">
+                    <option value="">Status</option>
+                    {PROJECT_STATUSES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <input
+                  type="text"
+                  value={projectYear}
+                  onChange={(e) => setProjectYear(e.target.value)}
+                  placeholder="Year — e.g. 2025"
+                  maxLength={20}
+                  className={inputClass}
+                  disabled={uploading || disabled}
+                />
+              </>
+            )}
+            {companyMode && (
+              <textarea
+                aria-label="Featured item description"
+                value={desc}
+                onChange={(e) => setDesc(e.target.value)}
+                placeholder="Describe this featured item"
+                rows={3}
+                maxLength={MAX_PORTFOLIO_DESCRIPTION_LENGTH}
+                className={`${inputClass} h-20 resize-y`}
                 disabled={uploading || disabled}
-                aria-label="Project discipline">
-                <option value="">Project discipline</option>
-                {PROJECT_TYPES.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-
-              <select
-                value={projectStatus}
-                onChange={(e) => setProjectStatus(e.target.value)}
-                className={inputClass}
-                disabled={uploading || disabled}
-                aria-label="Project status">
-                <option value="">Status</option>
-                {PROJECT_STATUSES.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </div>
-
-            <input
-              type="text"
-              value={projectYear}
-              onChange={(e) => setProjectYear(e.target.value)}
-              placeholder="Year — e.g. 2025"
-              maxLength={20}
-              className={inputClass}
-              disabled={uploading || disabled}
-            />
+              />
+            )}
           </div>
         )}
 
@@ -649,12 +700,13 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
 
         {/* ── Link input ── */}
         <div className="mt-4">
-          <label className="block text-sm font-semibold mb-1.5 text-foreground">Or add a project link</label>
+          <label htmlFor="portfolio-item-link" className="block text-sm font-semibold mb-1.5 text-foreground">{companyMode ? "Or add an item link" : "Or add a project link"}</label>
           <input
+            id="portfolio-item-link"
             type="url"
             value={linkURL}
             onChange={e => setLinkURL(e.target.value)}
-            placeholder="https://yourproject.com"
+            placeholder={companyMode ? "https://example.com/item" : "https://yourproject.com"}
             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             disabled={uploading || disabled}
           />
@@ -684,7 +736,7 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
             variant="default"
             className="w-full sm:w-auto"
           >
-            <Plus className="h-4 w-4 mr-2" /> Add Portfolio
+            <Plus className="h-4 w-4 mr-2" /> {companyMode ? "Add Item" : "Add Portfolio"}
           </Button>
         </DialogFooter>
       </DialogContent>

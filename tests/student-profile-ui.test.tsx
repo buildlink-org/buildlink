@@ -13,6 +13,7 @@ import ProfileSkillsSection from "@/components/profile-sections/details/ProfileS
 import PortfolioEditorDialog from "@/components/profile-sections/details/PortfolioEditorDialog"
 import ProfileHeader from "@/components/feeds/ProfileHeader"
 import PublicProfileView from "@/components/profile/PublicProfileView"
+import CompanyProfileSections from "@/components/profile/CompanyProfileSections"
 import { getProfileSubtitle } from "@/lib/profileDisplay"
 import { CompanyProfile, ProfessionalProfile, StudentProfile } from "@/types"
 
@@ -257,10 +258,35 @@ describe("student profile UI", () => {
 		expect(screen.getByText("Share your course, your interests, and what you're working towards.")).toBeInTheDocument()
 		expect(screen.getByText("No skills listed yet.")).toBeInTheDocument()
 		expect(screen.getByText("No projects added yet")).toBeInTheDocument()
-		expect(screen.getByText("No professional experience listed yet")).toBeInTheDocument()
 		expect(screen.getByText("No education & training listed yet")).toBeInTheDocument()
-		expect(screen.getByText("No licences or certifications listed yet")).toBeInTheDocument()
+		expect(screen.queryByText("No professional experience listed yet")).not.toBeInTheDocument()
+		expect(screen.queryByText("No licences or certifications listed yet")).not.toBeInTheDocument()
 		expect(screen.queryByRole("button", { name: "Social Links" })).not.toBeInTheDocument()
+	})
+
+	it("shows student optional public sections when they contain data", async () => {
+		publicProfileMocks.getPublicProfile.mockResolvedValue({
+			data: {
+				...emptyStudentProfile,
+				experiences: [{ title: "Summer Intern", company: "BuildLink", duration: "Jun 2026 - Aug 2026" }],
+				certifications: [{ name: "Site Safety Certificate" }],
+			},
+			error: null,
+		})
+		publicProfileMocks.getPosts.mockResolvedValue({ data: [] })
+		publicProfileMocks.getConnectionStatus.mockResolvedValue({ data: null, error: null })
+		publicProfileMocks.recordProfileView.mockResolvedValue(undefined)
+
+		render(
+			<MemoryRouter initialEntries={["/profile/student-1"]}>
+				<Routes>
+					<Route path="/profile/:profileId" element={<PublicProfileView />} />
+				</Routes>
+			</MemoryRouter>,
+		)
+
+		expect(await screen.findByText("Summer Intern")).toBeInTheDocument()
+		expect(screen.getByText("Site Safety Certificate")).toBeInTheDocument()
 	})
 
 	it("shows the saved education level and institution on a public student profile", async () => {
@@ -483,6 +509,21 @@ describe("professional profile design", () => {
 		expect(screen.queryByRole("button", { name: "Arrange" })).not.toBeInTheDocument()
 	})
 
+	it("uses company Featured item language and hides professional project metadata", async () => {
+		const user = userEvent.setup()
+		render(<PortfolioSection profile={{ ...companyProfile, portfolio: [] }} canEdit />)
+
+		await user.click(screen.getByRole("button", { name: "Add Item" }))
+		await user.type(screen.getByLabelText("Or add an item link"), "https://example.com")
+
+		expect(screen.getByRole("heading", { name: "Add a Featured Item" })).toBeInTheDocument()
+		expect(screen.getByLabelText("Item title")).toHaveAttribute("maxLength", "200")
+		expect(screen.getByLabelText("Featured item description")).toHaveAttribute("maxLength", "200")
+		expect(screen.queryByLabelText("Project discipline")).not.toBeInTheDocument()
+		expect(screen.queryByPlaceholderText("Your role — e.g. Project Coordinator")).not.toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "Add Item" })).toBeEnabled()
+	})
+
 	it("keeps the public professional portfolio empty state free of editing controls", () => {
 		render(<PortfolioSection profile={{ ...professionalProfile, portfolio: [] }} />)
 
@@ -507,16 +548,14 @@ describe("professional profile design", () => {
 		expect(screen.getByText("1 entry")).toBeInTheDocument()
 	})
 
-	it("shows saved education level and institution in the company education section", () => {
-		render(<EducationSection profile={companyProfile} />)
-
-		expect(screen.getByText("Undergraduate level")).toBeInTheDocument()
-		expect(screen.getByText("Buildlink Company")).toBeInTheDocument()
-	})
-
-	it("shows the education section on a public company profile", async () => {
+	it("shows the company-specific public profile without student or professional sections", async () => {
 		publicProfileMocks.getPublicProfile.mockResolvedValue({
-			data: companyProfile,
+			data: {
+				...companyProfile,
+				profession: ["construction"],
+				locations: ["Nairobi"],
+				social_links: {},
+			},
 			error: null,
 		})
 		publicProfileMocks.getPosts.mockResolvedValue({ data: [] })
@@ -531,8 +570,70 @@ describe("professional profile design", () => {
 			</MemoryRouter>,
 		)
 
-		expect(await screen.findByText("Undergraduate level")).toBeInTheDocument()
-		expect(screen.getByText("Buildlink Company", { selector: "p" })).toBeInTheDocument()
+		expect(await screen.findByRole("heading", { name: "Buildlink Company" })).toBeInTheDocument()
+		expect(screen.getByText("Construction - Nairobi")).toBeInTheDocument()
+		expect(screen.getByRole("button", { name: "Social Links" })).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "Featured (0 items)" })).toBeInTheDocument()
+		expect(screen.getByText("No developments featured yet")).toBeInTheDocument()
+		expect(screen.getByRole("heading", { name: "Locations" })).toBeInTheDocument()
+		expect(screen.queryByRole("heading", { name: "Products & Services" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("heading", { name: "Milestones & Achievements" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("heading", { name: "Education & Training" })).not.toBeInTheDocument()
+		expect(screen.queryByText("No skills listed yet.")).not.toBeInTheDocument()
+		expect(screen.queryByText("Share your course, your interests, and what you're working towards.")).not.toBeInTheDocument()
+		expect(screen.queryByText(/Languages/i)).not.toBeInTheDocument()
+
+		const user = userEvent.setup()
+		await user.click(screen.getByRole("tab", { name: "Activity" }))
+		expect(screen.getByText("This company hasn’t shared posts yet")).toBeInTheDocument()
+	})
+
+	it("limits company products, milestones, and locations to five and renders locations as colored tags", () => {
+		const companyWithSixEntries: CompanyProfile = {
+			...companyProfile,
+			products: Array.from({ length: 6 }, (_, index) => ({
+				name: `Service ${index + 1}`,
+				type: `Field ${index + 1}`,
+				description: `Scope ${index + 1}`,
+			})),
+			milestones: Array.from({ length: 6 }, (_, index) => ({
+				title: `Milestone ${index + 1}`,
+				year: String(2020 + index),
+			})),
+			locations: Array.from({ length: 6 }, (_, index) => `Location ${index + 1}`),
+		}
+
+		render(<CompanyProfileSections profile={companyWithSixEntries} canEdit />)
+
+		expect(screen.getAllByText("5/5", { selector: "span" })).toHaveLength(3)
+		expect(screen.getByRole("group", { name: "Select product or service" }).querySelectorAll("button")).toHaveLength(5)
+		expect(screen.getByRole("group", { name: "Select milestone" }).querySelectorAll("button")).toHaveLength(5)
+		expect(screen.queryByText("Location 6")).not.toBeInTheDocument()
+		expect(screen.queryByText("Service 6")).not.toBeInTheDocument()
+		expect(screen.queryByText("Milestone 6")).not.toBeInTheDocument()
+	})
+
+	it("enforces five company products and 200-character product fields", async () => {
+		const user = userEvent.setup()
+		render(
+			<CompanyProfileSections
+				profile={{
+					...companyProfile,
+					products: Array.from({ length: 5 }, (_, index) => ({
+						name: `Service ${index + 1}`,
+						type: `Field ${index + 1}`,
+						description: `Scope ${index + 1}`,
+					})),
+				}}
+				canEdit
+			/>,
+		)
+
+		await user.click(screen.getByRole("button", { name: "Edit products and services" }))
+		expect(screen.getAllByLabelText("Product or service name")).toHaveLength(5)
+		expect(screen.getAllByLabelText("Product or service name")[0]).toHaveAttribute("maxLength", "200")
+		expect(screen.getAllByLabelText("Sizes or scope")[0]).toHaveAttribute("maxLength", "200")
+		expect(screen.queryByLabelText("New product or service")).not.toBeInTheDocument()
 	})
 
 	it("shows professional public-profile actions and hides empty sections", async () => {

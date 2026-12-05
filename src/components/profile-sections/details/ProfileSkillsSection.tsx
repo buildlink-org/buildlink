@@ -42,22 +42,22 @@ const ProfileSkillsSection = ({ profile, handleProfileUpdate, canEdit = false }:
 						<h2 className="text-base font-semibold text-foreground">{userType === "company" ? "Expertise" : "Skills"}</h2>
 						{skills.length > 0 && (
 							<span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-								{skills.length} {skills.length === 1 ? "skill" : "skills"}
+								{skills.length} {userType === "company" ? (skills.length === 1 ? "area" : "areas") : (skills.length === 1 ? "skill" : "skills")}
 							</span>
 						)}
 					</div>
 					{canEdit && (
 						<SkillsEditDialog currentProfile={profile} onProfileUpdated={handleProfileUpdate}>
-							<EditIconButton label="Edit skills" />
+							<EditIconButton label={userType === "company" ? "Edit expertise" : "Edit skills"} />
 						</SkillsEditDialog>
 					)}
 				</div>
-				{skills.length === 0 ? (
+				{skills.length === 0 && userType === "company" && !canEdit ? null : skills.length === 0 ? (
 					<div className="flex items-center justify-between gap-3">
-						<p className="text-xs text-muted-foreground">No skills listed yet.</p>
+						<p className="text-xs text-muted-foreground">{userType === "company" ? "No expertise listed yet." : "No skills listed yet."}</p>
 						{canEdit && (
 							<SkillsEditDialog currentProfile={profile} onProfileUpdated={handleProfileUpdate}>
-								<Button variant="outline" size="sm" className="h-8">Edit skills</Button>
+								<Button variant="outline" size="sm" className="h-8">{userType === "company" ? "Edit expertise" : "Edit skills"}</Button>
 							</SkillsEditDialog>
 						)}
 					</div>

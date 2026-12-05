@@ -6,6 +6,8 @@ import { connectionsService } from "@/services/connectionsService"
 import { Button } from "@/components/ui/button"
 import SectionHeader from "@/components/profile/SectionHeader"
 import AccountTypeBadge from "@/components/AccountTypeBadge"
+import ConnectButton from "@/components/ConnectButton"
+import { useAuth } from "@/contexts/AuthContext"
 import { Link } from "react-router-dom"
 
 interface ProfileRow {
@@ -15,78 +17,33 @@ interface ProfileRow {
 	title: string | null
 	profession: string | string[] | null
 	user_type: string | null
-	skills: unknown
-	certifications: unknown
-	verification_badges: unknown
-	portfolio: unknown
-	organization: string | null
-	education_level: string | null
-}
-
-interface RecentPost {
-	author_id: string
-	content: string | null
-	created_at: string | null
 }
 
 interface SuggestionRow {
 	profile: ProfileRow
 	subtitle: string
-	score: number
 }
 
 interface SuggestedConnectionsProps {
 	profileId: string
-	/** Current member's professions — used to prioritize trade compatibility */
-	myProfessions?: string[]
 	showEmpty?: boolean
 }
 
-const flattenStrings = (value: unknown): string[] => {
-	if (typeof value === "string") return [value]
-	if (Array.isArray(value)) return value.flatMap(flattenStrings)
-	if (value && typeof value === "object") return Object.values(value).flatMap(flattenStrings)
-	return []
+const shuffle = <T,>(items: T[]) => {
+	const shuffled = [...items]
+	for (let index = shuffled.length - 1; index > 0; index--) {
+		const swapIndex = Math.floor(Math.random() * (index + 1))
+		;[shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]]
+	}
+	return shuffled
 }
 
-const normalize = (value: string) => value.trim().toLowerCase()
-
-const sharedValues = (left: string[], right: string[]) => {
-	const normalizedRight = right.map(normalize).filter(Boolean)
-	return [...new Set(left.map(normalize).filter(Boolean))].filter((item) =>
-		normalizedRight.some((other) => item === other || (item.length > 3 && other.includes(item)) || (other.length > 3 && item.includes(other))),
-	)
-}
-
-const getProfileTradeTerms = (profile: ProfileRow) => [
-	...(Array.isArray(profile.profession) ? profile.profession : [profile.profession || ""]),
-	profile.title || "",
-	...flattenStrings(profile.skills),
-].filter(Boolean)
-
-const getPortfolioValues = (portfolio: unknown, keys: string[]) => {
-	if (!Array.isArray(portfolio)) return []
-	return portfolio.flatMap((item) => {
-		if (!item || typeof item !== "object") return []
-		return keys.flatMap((key) => {
-			const value = (item as Record<string, unknown>)[key]
-			return typeof value === "string" && value.trim() ? [value] : []
-		})
-	})
-}
-
-const getIndustryBoards = (profile: ProfileRow) => {
-	const credentials = [...flattenStrings(profile.certifications), ...flattenStrings(profile.verification_badges)].join(" ").toLowerCase()
-	return ["EBK", "BORAQS", "NCA"].filter((board) => credentials.includes(board.toLowerCase()))
-}
-
-const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, myProfessions = [], showEmpty = false }) => {
+const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, showEmpty = false }) => {
+	const { user } = useAuth()
 	const [suggestions, setSuggestions] = useState<SuggestionRow[]>([])
 	const [loading, setLoading] = useState(true)
 	const [error, setError] = useState<string | null>(null)
 	const scrollRef = useRef<HTMLDivElement>(null)
-
-	const myProfessionsKey = myProfessions.join(",")
 
 	const load = useCallback(async () => {
 		if (!profileId) return
@@ -102,33 +59,10 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 				else if (c.user_id) excluded.add(c.user_id)
 			})
 
-			const activeSince = new Date()
-			activeSince.setDate(activeSince.getDate() - 30)
-			const [viewerResult, activityResult] = await Promise.all([
-				supabase
-					.from("profiles")
-					.select("id, full_name, avatar, title, profession, user_type, skills, certifications, verification_badges, portfolio, organization, education_level")
-					.eq("id", profileId)
-					.maybeSingle(),
-				supabase
-					.from("posts")
-					.select("author_id, content, location, created_at")
-					.eq("visibility", "public")
-					.gte("created_at", activeSince.toISOString())
-					.order("created_at", { ascending: false })
-					.limit(100),
-			])
-
-			if (viewerResult.error) throw viewerResult.error
-			if (activityResult.error) throw activityResult.error
-
-			const recentPosts = ((activityResult.data || []) as RecentPost[])
-				.filter((post) => !excluded.has(post.author_id))
-
 			const { data, error: queryError } = await supabase
 				.from("profiles")
-				.select("id, full_name, avatar, title, profession, user_type, skills, certifications, verification_badges, portfolio, organization, education_level")
-				.in("user_type", ["student", "graduate", "professional"])
+				.select("id, full_name, avatar, title, profession, user_type")
+				.in("user_type", ["student", "graduate", "professional", "company"])
 				.or("profile_visibility.eq.public,profile_visibility.is.null")
 				.not("full_name", "is", null)
 				.neq("id", profileId)
@@ -138,64 +72,23 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 
 			if (queryError) throw queryError
 
-			const viewer = viewerResult.data as ProfileRow | null
-			const viewerTrades = [...myProfessions, ...(viewer ? getProfileTradeTerms(viewer) : [])]
-			const viewerBoards = viewer ? getIndustryBoards(viewer) : []
-			const viewerProjectTypes = viewer ? getPortfolioValues(viewer.portfolio, ["projectType"]) : []
-			const viewerLocations = viewer ? getPortfolioValues(viewer.portfolio, ["location"]) : []
-			const viewerInstitutions = viewer ? [viewer.organization, viewer.education_level].filter((value): value is string => Boolean(value)) : []
-			const latestPostByAuthor = new Map<string, RecentPost>()
-			for (const post of recentPosts) {
-				if (!latestPostByAuthor.has(post.author_id)) latestPostByAuthor.set(post.author_id, post)
-			}
-
-			const rankedSuggestions = ((data || []) as ProfileRow[]).flatMap((profile) => {
-				const recentPost = latestPostByAuthor.get(profile.id)
-				const tradeOverlap = sharedValues(viewerTrades, getProfileTradeTerms(profile))
-				const boardOverlap = sharedValues(viewerBoards, getIndustryBoards(profile))
-				const projectOverlap = sharedValues(
-					viewerProjectTypes,
-					getPortfolioValues(profile.portfolio, ["projectType"]),
-				)
-				const locationOverlap = sharedValues(
-					viewerLocations,
-					getPortfolioValues(profile.portfolio, ["location"]),
-				)
-				const institutionOverlap = sharedValues(
-					viewerInstitutions,
-					[profile.organization, profile.education_level].filter((value): value is string => Boolean(value)),
-				)
-				const overlaps = [
-					...institutionOverlap.map((institution) => `shared organization or institution: ${institution}`),
-					...boardOverlap.map((board) => `shared ${board} board`),
-					...projectOverlap.map((project) => `shared ${project} project focus`),
-					...locationOverlap.map((location) => `projects in ${location}`),
-					...tradeOverlap.map((trade) => `trade overlap: ${trade}`),
-				]
-				if (overlaps.length === 0) return []
-				const score =
-					boardOverlap.length * 5 +
-					projectOverlap.length * 4 +
-					locationOverlap.length * 3 +
-					institutionOverlap.length * 3 +
-					tradeOverlap.length * 2 +
-					(recentPost && /tender|bid|procurement|site progress|technical|structural|engineering|boq/i.test(recentPost.content || "") ? 2 : 0)
+			const randomizedSuggestions = shuffle(((data || []) as ProfileRow[]).filter((profile) => !excluded.has(profile.id)))
+				.slice(0, 4)
+				.map((profile) => {
 				const profession = Array.isArray(profile.profession) ? profile.profession.join(", ") : profile.profession
-				return [{
+				return {
 					profile,
 					subtitle: profile.title || profession || profile.user_type || "Construction professional",
-					score,
-				}]
+				}
 			})
 
-			setSuggestions(rankedSuggestions.sort((a, b) => b.score - a.score).slice(0, 4))
+			setSuggestions(randomizedSuggestions)
 		} catch (e) {
 			setError(e instanceof Error ? e.message : "Could not load suggestions")
 		} finally {
 			setLoading(false)
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- key covers array contents
-	}, [profileId, myProfessionsKey])
+	}, [profileId])
 
 	useEffect(() => {
 		load()
@@ -266,7 +159,7 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 					{suggestions.map((s) => {
 						const profile = s.profile
 						return (
-						<div key={profile.id} className="flex min-w-[220px] max-w-[260px] snap-start items-start gap-3 rounded-lg border border-border bg-card p-3">
+						<div key={profile.id} className="flex min-w-[220px] max-w-[260px] snap-start items-center gap-2 rounded-lg border border-border bg-card p-3">
 							{profile.avatar ? (
 								<img
 									src={profile.avatar}
@@ -286,6 +179,13 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 								<AccountTypeBadge userType={profile.user_type || "student"} className="mt-1 text-[10px]" />
 								<p className="truncate text-xs text-muted-foreground">{s.subtitle}</p>
 							</div>
+							{user ? (
+								<ConnectButton targetUserId={profile.id} size="sm" className="shrink-0 px-2" />
+							) : (
+								<Button asChild variant="outline" size="sm" className="shrink-0 px-2">
+									<Link to="/auth">Connect</Link>
+								</Button>
+							)}
 						</div>
 						)
 					})}

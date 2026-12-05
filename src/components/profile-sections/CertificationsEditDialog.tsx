@@ -9,6 +9,7 @@ import { profileService } from '@/services/profileService';
 import { useToast } from '@/hooks/use-toast';
 
 const MAX_CERTIFICATION_ENTRIES = 5;
+const MAX_STUDENT_CERTIFICATION_ENTRIES = 3;
 
 interface Certification {
   name: string;
@@ -26,6 +27,9 @@ interface CertificationsEditDialogProps {
 const CertificationsEditDialog = ({ children, currentProfile, onProfileUpdated }: CertificationsEditDialogProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
+  const maxEntries = currentProfile?.user_type?.toLowerCase() === 'student'
+    ? MAX_STUDENT_CERTIFICATION_ENTRIES
+    : MAX_CERTIFICATION_ENTRIES;
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [certifications, setCertifications] = useState<Certification[]>(currentProfile?.certifications || []);
@@ -37,7 +41,7 @@ const CertificationsEditDialog = ({ children, currentProfile, onProfileUpdated }
   });
 
   const addCertification = () => {
-    if (certifications.length >= MAX_CERTIFICATION_ENTRIES) return;
+    if (certifications.length >= maxEntries) return;
     if (newCertification.name.trim() && newCertification.issuer.trim() && newCertification.date.trim()) {
       setCertifications([...certifications, { ...newCertification }]);
       setNewCertification({ name: '', issuer: '', date: '', credential_id: '' });
@@ -93,7 +97,7 @@ const CertificationsEditDialog = ({ children, currentProfile, onProfileUpdated }
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4 p-4 border rounded-md">
             <Label className="text-base font-semibold">Add New Certification</Label>
-            <p className="text-xs text-muted-foreground">Add up to 5 entries. Remove an entry to make room.</p>
+            <p className="text-xs text-muted-foreground">Add up to {maxEntries} entries. Remove an entry to make room.</p>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor="cert-name">Certification Name</Label>
@@ -139,7 +143,7 @@ const CertificationsEditDialog = ({ children, currentProfile, onProfileUpdated }
               onClick={addCertification} 
               variant="outline" 
               className="w-full"
-              disabled={certifications.length >= MAX_CERTIFICATION_ENTRIES || !newCertification.name.trim() || !newCertification.issuer.trim() || !newCertification.date.trim()}
+              disabled={certifications.length >= maxEntries || !newCertification.name.trim() || !newCertification.issuer.trim() || !newCertification.date.trim()}
             >
               <Plus className="h-4 w-4 mr-2" />
               Add Certification
@@ -179,10 +183,13 @@ const CertificationsEditDialog = ({ children, currentProfile, onProfileUpdated }
           </div>
 
           <div className="flex justify-end space-x-2 pt-4">
+            {certifications.length > maxEntries && (
+              <p className="mr-auto self-center text-xs text-destructive">Remove entries until you have {maxEntries} or fewer before saving.</p>
+            )}
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" disabled={isLoading || certifications.length > maxEntries}>
               {isLoading ? 'Updating...' : 'Update Certifications'}
             </Button>
           </div>

@@ -7,12 +7,14 @@ import { useToast } from "@/hooks/use-toast";
 
 interface ConnectButtonProps {
   targetUserId: string;
+  size?: "default" | "sm";
+  className?: string;
 }
 
-const ConnectButton: React.FC<ConnectButtonProps> = ({ targetUserId }) => {
+const ConnectButton: React.FC<ConnectButtonProps> = ({ targetUserId, size = "default", className }) => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [status, setStatus] = useState<"not_connected" | "pending" | "accepted" | "loading">("loading");
+  const [status, setStatus] = useState<"not_connected" | "pending_incoming" | "pending_outgoing" | "accepted" | "loading">("loading");
   const [reqId, setReqId] = useState<string | null>(null);
 
   const checkStatus = useCallback(async () => {
@@ -28,7 +30,7 @@ const ConnectButton: React.FC<ConnectButtonProps> = ({ targetUserId }) => {
       setStatus("not_connected");
     } else if (data.status === "pending") {
       setReqId(data.id);
-      setStatus("pending");
+      setStatus(data.user_id === user.id ? "pending_outgoing" : "pending_incoming");
     } else if (data.status === "accepted") {
       setStatus("accepted");
     }
@@ -47,7 +49,7 @@ const ConnectButton: React.FC<ConnectButtonProps> = ({ targetUserId }) => {
       setStatus("not_connected");
     } else {
       setReqId(data.id);
-      setStatus("pending");
+      setStatus(data.user_id === user.id ? "pending_outgoing" : "pending_incoming");
       toast({ title: "Request sent", description: "Connection request sent!" });
     }
   };
@@ -66,14 +68,15 @@ const ConnectButton: React.FC<ConnectButtonProps> = ({ targetUserId }) => {
 
   if (user?.id === targetUserId) return null;
 
-  if (status === "loading") return <Button disabled>Loading...</Button>;
-  if (status === "not_connected") return <Button onClick={handleConnect}>Connect</Button>;
-  if (status === "pending") return (
-    <Button onClick={handleAccept} variant="outline">
+  if (status === "loading") return <Button size={size} className={className} disabled>Loading...</Button>;
+  if (status === "not_connected") return <Button size={size} className={className} onClick={handleConnect}>Connect</Button>;
+  if (status === "pending_outgoing") return <Button size={size} className={className} variant="outline" disabled>Request Sent</Button>;
+  if (status === "pending_incoming") return (
+    <Button size={size} className={className} onClick={handleAccept} variant="outline">
       Accept Connection
     </Button>
   );
-  if (status === "accepted") return <Button disabled>Connected</Button>;
+  if (status === "accepted") return <Button size={size} className={className} disabled>Connected</Button>;
   return null;
 };
 

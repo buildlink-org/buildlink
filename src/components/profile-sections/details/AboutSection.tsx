@@ -20,7 +20,7 @@ const AboutSection = ({ profile, handleProfileUpdate, noCard = false, publicProf
 			return (
 				<div className="space-y-2 text-muted-foreground">
 					<p className="italic">No professional bio available yet.</p>
-					{profile.user_type?.toLowerCase() !== "professional" && (
+					{!["professional", "company"].includes(profile.user_type?.toLowerCase() || "") && (
 						<p>Share your course, your interests, and what you&apos;re working towards.</p>
 					)}
 				</div>
