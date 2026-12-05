@@ -4,13 +4,14 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import EditIconButton from "@/components/profile/EditIconButton"
 import { useToast } from "@/hooks/use-toast"
 import { profileService } from "@/services/profileService"
 import { CompanyProfile, Products } from "@/types"
 import { sortByMostRecent } from "@/components/profile-sections/details/profileEntryOrdering"
 
-type Milestone = { title: string; year?: string; timeline?: string }
+type Milestone = { title: string; description?: string; year?: string; timeline?: string }
 const MAX_COMPANY_ENTRIES = 5
 const ENTRY_TEXT_LIMIT = 200
 const locationTones = [
@@ -33,7 +34,7 @@ const CompanyProfileSections = ({ profile, canEdit = false, onProfileUpdated }: 
 	const [milestones, setMilestones] = useState<Milestone[]>((profile.milestones || []).slice(0, MAX_COMPANY_ENTRIES))
 	const [products, setProducts] = useState<Products[]>((profile.products || []).slice(0, MAX_COMPANY_ENTRIES))
 	const [newLocation, setNewLocation] = useState("")
-	const [newMilestone, setNewMilestone] = useState<Milestone>({ title: "", year: "" })
+	const [newMilestone, setNewMilestone] = useState<Milestone>({ title: "", description: "", year: "" })
 	const [newProduct, setNewProduct] = useState<Products>({ name: "", description: "", type: "" })
 	const [selectedProduct, setSelectedProduct] = useState(0)
 	const [selectedMilestone, setSelectedMilestone] = useState(0)
@@ -81,8 +82,12 @@ const CompanyProfileSections = ({ profile, canEdit = false, onProfileUpdated }: 
 	const addMilestone = () => {
 		const title = newMilestone.title.trim()
 		if (!title || milestones.length >= MAX_COMPANY_ENTRIES) return
-		setMilestones((current) => [...current, { title: title.slice(0, ENTRY_TEXT_LIMIT), year: newMilestone.year?.trim() || undefined }])
-		setNewMilestone({ title: "", year: "" })
+		setMilestones((current) => [...current, {
+			title: title.slice(0, ENTRY_TEXT_LIMIT),
+			description: newMilestone.description?.trim().slice(0, ENTRY_TEXT_LIMIT) || undefined,
+			year: newMilestone.year?.trim() || undefined,
+		}])
+		setNewMilestone({ title: "", description: "", year: "" })
 	}
 
 	const addProduct = () => {
@@ -183,29 +188,37 @@ const CompanyProfileSections = ({ profile, canEdit = false, onProfileUpdated }: 
 										<DialogHeader><DialogTitle>Edit Milestones &amp; Achievements</DialogTitle></DialogHeader>
 										<div className="space-y-2">
 											{milestones.map((milestone, index) => (
-												<div key={`${milestone.title}-${index}`} className="flex gap-2">
-													<Input aria-label="Milestone subject" maxLength={ENTRY_TEXT_LIMIT} value={milestone.title} placeholder="Subject matter" onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, title: event.target.value } : item))} />
-													<Input aria-label="Milestone timeline" maxLength={40} className="w-28" value={milestoneTimeline(milestone)} placeholder="Timeline" onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, year: event.target.value, timeline: event.target.value } : item))} />
-													<Button type="button" variant="ghost" size="icon" aria-label={`Remove ${milestone.title}`} onClick={() => setMilestones((items) => items.filter((_, i) => i !== index))}><X className="h-4 w-4" /></Button>
+												<div key={`${milestone.title}-${index}`} className="space-y-2 rounded-md border p-3">
+													<div className="flex gap-2">
+														<Input aria-label="Milestone subject" maxLength={ENTRY_TEXT_LIMIT} value={milestone.title} placeholder="Subject matter" onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, title: event.target.value } : item))} />
+														<Input aria-label="Milestone timeline" maxLength={40} className="w-28" value={milestoneTimeline(milestone)} placeholder="Timeline" onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, year: event.target.value, timeline: event.target.value } : item))} />
+														<Button type="button" variant="ghost" size="icon" aria-label={`Remove ${milestone.title}`} onClick={() => setMilestones((items) => items.filter((_, i) => i !== index))}><X className="h-4 w-4" /></Button>
+													</div>
+													<Textarea aria-label={`Milestone description ${milestone.title}`} maxLength={ENTRY_TEXT_LIMIT} value={milestone.description || ""} placeholder="Describe this milestone" onChange={(event) => setMilestones((items) => items.map((item, i) => i === index ? { ...item, description: event.target.value } : item))} />
+													<p className="text-xs text-muted-foreground">{milestone.description?.length || 0}/200 characters</p>
 												</div>
 											))}
 											{milestones.length < MAX_COMPANY_ENTRIES && <div className="flex gap-2">
 												<Input aria-label="New milestone subject" maxLength={ENTRY_TEXT_LIMIT} value={newMilestone.title} placeholder="Subject matter" onChange={(event) => setNewMilestone((item) => ({ ...item, title: event.target.value }))} />
 												<Input aria-label="New milestone timeline" maxLength={40} className="w-28" value={milestoneTimeline(newMilestone)} placeholder="Timeline" onChange={(event) => setNewMilestone((item) => ({ ...item, year: event.target.value, timeline: event.target.value }))} />
 											</div>}
+											{milestones.length < MAX_COMPANY_ENTRIES && <div className="space-y-1">
+												<Textarea aria-label="New milestone description" maxLength={ENTRY_TEXT_LIMIT} value={newMilestone.description || ""} placeholder="Describe this milestone" onChange={(event) => setNewMilestone((item) => ({ ...item, description: event.target.value }))} />
+												<p className="text-xs text-muted-foreground">{newMilestone.description?.length || 0}/200 characters</p>
+											</div>}
 											{milestones.length < MAX_COMPANY_ENTRIES && <Button type="button" variant="outline" onClick={addMilestone} disabled={!newMilestone.title.trim()}><Plus className="mr-2 h-4 w-4" />Add milestone</Button>}
 										</div>
-										<div className="flex justify-end"><Button onClick={() => void save("milestones", sortByMostRecent(milestones.slice(0, MAX_COMPANY_ENTRIES), (item) => [milestoneTimeline(item)]).map((item) => ({ ...item, title: item.title.trim().slice(0, ENTRY_TEXT_LIMIT) })))} disabled={saving}>{saving ? "Saving…" : "Save"}</Button></div>
+										<div className="flex justify-end"><Button onClick={() => void save("milestones", sortByMostRecent(milestones.slice(0, MAX_COMPANY_ENTRIES), (item) => [milestoneTimeline(item)]).map((item) => ({ ...item, title: item.title.trim().slice(0, ENTRY_TEXT_LIMIT), description: item.description?.trim().slice(0, ENTRY_TEXT_LIMIT) || undefined })))} disabled={saving}>{saving ? "Saving…" : "Save"}</Button></div>
 									</DialogContent>
 								</Dialog>
 							)}
 						</div>
 						{orderedMilestones.length ? canEdit ? (
 							<div className="space-y-3">
-								{orderedMilestones[selectedMilestone] && <div className="flex items-start justify-between gap-3 rounded-lg border border-company-200 bg-company-50 p-3 dark:border-company-800 dark:bg-company-950/40"><p className="font-medium">{orderedMilestones[selectedMilestone].title}</p>{milestoneTimeline(orderedMilestones[selectedMilestone]) && <span className="shrink-0 text-sm text-muted-foreground">{milestoneTimeline(orderedMilestones[selectedMilestone])}</span>}</div>}
+								{orderedMilestones[selectedMilestone] && <div className="flex items-start justify-between gap-3 rounded-lg border border-company-200 bg-company-50 p-3 dark:border-company-800 dark:bg-company-950/40"><div><p className="font-medium">{orderedMilestones[selectedMilestone].title}</p>{orderedMilestones[selectedMilestone].description && <p className="mt-1 text-sm text-muted-foreground">{orderedMilestones[selectedMilestone].description}</p>}</div>{milestoneTimeline(orderedMilestones[selectedMilestone]) && <span className="shrink-0 text-sm text-muted-foreground">{milestoneTimeline(orderedMilestones[selectedMilestone])}</span>}</div>}
 								{orderedMilestones.length > 1 && <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Select milestone"><span className="sr-only">Milestone timelines</span>{orderedMilestones.map((item, index) => <button key={`${item.title}-${index}`} type="button" aria-pressed={selectedMilestone === index} onClick={() => setSelectedMilestone(index)} className={`shrink-0 rounded-full border px-3 py-1 text-xs ${selectedMilestone === index ? "border-company-300 bg-company-100 font-medium text-company-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100" : "border-border bg-background text-muted-foreground hover:bg-accent"}`}>{item.year || item.title}</button>)}</div>}
 							</div>
-						) : <ul className="grid gap-2 sm:grid-cols-2">{orderedMilestones.map((item, index) => <li key={`${item.title}-${index}`} className="flex justify-between gap-3 rounded-lg border border-company-200 bg-company-50 p-3 dark:border-company-800 dark:bg-company-950/40"><span>{item.title}</span>{milestoneTimeline(item) && <span className="shrink-0 text-sm text-muted-foreground">{milestoneTimeline(item)}</span>}</li>)}</ul> : canEdit ? <p className="text-sm text-muted-foreground">Add company milestones and achievements.</p> : null}
+						) : <ul className="grid gap-2 sm:grid-cols-2">{orderedMilestones.map((item, index) => <li key={`${item.title}-${index}`} className="flex justify-between gap-3 rounded-lg border border-company-200 bg-company-50 p-3 dark:border-company-800 dark:bg-company-950/40"><div><span className="font-medium">{item.title}</span>{item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}</div>{milestoneTimeline(item) && <span className="shrink-0 text-sm text-muted-foreground">{milestoneTimeline(item)}</span>}</li>)}</ul> : canEdit ? <p className="text-sm text-muted-foreground">Add company milestones and achievements.</p> : null}
 					</CardContent>
 				</Card>
 			)}

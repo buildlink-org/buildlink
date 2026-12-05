@@ -636,6 +636,26 @@ describe("professional profile design", () => {
 		expect(screen.queryByLabelText("New product or service")).not.toBeInTheDocument()
 	})
 
+	it("supports 200-character milestone descriptions in company edit and public views", async () => {
+		const user = userEvent.setup()
+		const milestoneDescription = "Completed the first phase of the project and opened the site to the community."
+		const profileWithMilestone: CompanyProfile = {
+			...companyProfile,
+			milestones: [{ title: "Project launch", year: "2026", description: milestoneDescription }],
+		}
+
+		const { unmount } = render(<CompanyProfileSections profile={profileWithMilestone} />)
+		expect(screen.getByText(milestoneDescription)).toBeInTheDocument()
+		unmount()
+
+		render(<CompanyProfileSections profile={profileWithMilestone} canEdit />)
+		await user.click(screen.getByRole("button", { name: "Edit milestones and achievements" }))
+
+		expect(screen.getByLabelText("Milestone description Project launch")).toHaveAttribute("maxLength", "200")
+		expect(screen.getByLabelText("Milestone description Project launch")).toHaveValue(milestoneDescription)
+		expect(screen.getByLabelText("New milestone description")).toHaveAttribute("maxLength", "200")
+	})
+
 	it("shows professional public-profile actions and hides empty sections", async () => {
 		publicProfileMocks.getPublicProfile.mockResolvedValue({
 			data: {

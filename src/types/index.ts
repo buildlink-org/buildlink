@@ -152,6 +152,7 @@ export type CompanyProfile = BaseProfile & {
 	}[]
 	milestones?: {
 		title: string
+		description?: string
 		year?: string
 		timeline?: string
 	}[]
