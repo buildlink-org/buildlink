@@ -22,8 +22,8 @@ import PortfolioSection from "../profile-sections/details/PortfolioSection"
 import ProfileSkillsSection from "../profile-sections/details/ProfileSkillsSection"
 import SocialMediaLinks from "./SocialMediaLinks"
 import CompanyProfileSections from "./CompanyProfileSections"
-import SuggestedConnections from "./SuggestedConnections"
 import { getProfileSubtitle } from "@/lib/profileDisplay"
+import { TabContentSkeleton } from "@/components/skeletons/PageSkeletons"
 
 type ConnectionStatus =
    | "not_connected"
@@ -280,7 +280,7 @@ const renderButtons = () => {
 
     return (
       <>
-        <Button variant="outline" className="border-black text-black" onClick={handleConnect}>
+        <Button variant="outline" className="border-foreground text-foreground" onClick={handleConnect}>
           Follow
         </Button>
         {messageBtn}
@@ -331,7 +331,7 @@ const renderButtons = () => {
     default:
       return (
         <>
-          <Button variant="outline" className="border-black text-black" onClick={handleConnect}>
+          <Button variant="outline" className="border-foreground text-foreground" onClick={handleConnect}>
             Connect
           </Button>
         </>
@@ -341,11 +341,7 @@ const renderButtons = () => {
 
   // UI — loading
   if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
-      </div>
-    )
+    return <TabContentSkeleton tab="publicProfile" />
   }
 
   if (!profile) return null
@@ -362,7 +358,7 @@ const renderButtons = () => {
   ) || false
 
   return (
-    <div className="core-vertical-grid mx-auto w-full max-w-7xl px-1 sm:px-0">
+    <div className="core-vertical-grid w-full min-w-0">
 
       {/* ── PROFILE BANNER ─────────────────────────────────────────────── */}
       <Card className={isCompanyProfile ? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50" : profile.user_type === "professional" ? "border-professional-200 bg-professional-50 dark:border-professional-800 dark:bg-professional-900/50" : "border-student-200 bg-student-100 dark:border-student-800 dark:bg-student-900/50"}>
@@ -395,7 +391,7 @@ const renderButtons = () => {
           </div>
         </CardContent>
       </Card>
-      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         <div className="min-w-0 space-y-4">
           <AboutActivitySection
             publicProfile
@@ -420,9 +416,6 @@ const renderButtons = () => {
             </>
           )}
         </div>
-        <aside className="min-w-0">
-          <SuggestedConnections profileId={profile.id} showEmpty />
-        </aside>
       </div>
     </div>
   )

@@ -138,22 +138,26 @@ export const optimizedPostsService = {
         interactions[postId] = { liked: false, bookmarked: false, reposted: false };
       });
 
-      // Fetch interactions for each post using the secure function
-      const promises = postIds.map(async (postId) => {
-        const { data, error } = await supabase
-          .rpc('get_user_post_interactions', { post_id_param: postId });
-        
-        if (!error && data?.[0]) {
-          const result = data[0];
-          interactions[postId] = {
-            liked: result.has_liked || false,
-            bookmarked: result.has_bookmarked || false,
-            reposted: result.has_reposted || false
-          };
-        }
+      // One request for the whole page instead of one RPC per post.
+      // Same data as get_user_post_interactions: the current user's like/bookmark/repost rows
+      // (RLS allows users to read their own interactions).
+      const { data, error } = await supabase
+        .from('post_interactions')
+        .select('post_id, type')
+        .eq('user_id', userId)
+        .in('post_id', postIds)
+        .in('type', ['like', 'bookmark', 'repost']);
+
+      if (error) throw error;
+
+      (data || []).forEach(({ post_id, type }) => {
+        const entry = interactions[post_id];
+        if (!entry) return;
+        if (type === 'like') entry.liked = true;
+        else if (type === 'bookmark') entry.bookmarked = true;
+        else if (type === 'repost') entry.reposted = true;
       });
 
-      await Promise.all(promises);
       return { data: interactions, error: null };
       
     } catch (error) {

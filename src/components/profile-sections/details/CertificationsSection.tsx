@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
-import { Award, ChevronDown, ChevronUp } from "lucide-react"
+import { Award, BadgeCheck, ChevronDown, ChevronUp } from "lucide-react"
 import CertificationsEditDialog from "@/components/profile-sections/CertificationsEditDialog"
 import { Certification, UserProfile } from "@/types"
 import EmptyState from "@/components/profile/EmptyState"

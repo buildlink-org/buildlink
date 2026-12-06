@@ -108,7 +108,7 @@ const AboutEditDialog = ({ children, currentProfile, onProfileUpdated }: AboutEd
               <p className="text-xs text-gray-500">
                 Maximum 200 characters.
               </p>
-              <p className={`text-xs ${isOverLimit ? 'text-red-500' : remainingChars <= 50 ? 'text-yellow-600' : 'text-gray-500'}`}>
+              <p className={`text-xs ${isOverLimit ? 'text-destructive' : remainingChars <= 50 ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}>
                 {remainingChars} characters remaining
               </p>
             </div>

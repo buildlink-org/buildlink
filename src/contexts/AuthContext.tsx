@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react"
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react"
 import { User, Session } from "@supabase/supabase-js"
 import { supabase, AUTH_STORAGE_KEY } from "@/integrations/supabase/client"
 
@@ -16,6 +16,25 @@ function readPersistedSession(): Session | null {
 	} catch {
 		return null
 	}
+}
+
+// supabase-js hands out a freshly parsed session object on every auth event —
+// including a `SIGNED_IN` each time the tab becomes visible again, and on
+// INITIAL_SESSION / getSession() at startup. Replacing state with those copies
+// changes the identity of `user`, which re-runs every hook that depends on it
+// (profile + posts reloads, realtime resubscribes, connection checks, ...).
+// Keep the previous objects unless something meaningful actually changed.
+export function isSameSession(a: Session | null, b: Session | null) {
+	if (a === b) return true
+	if (!a || !b) return false
+	return a.access_token === b.access_token && a.refresh_token === b.refresh_token && a.expires_at === b.expires_at
+}
+
+export function isSameUser(a: User | null, b: User | null) {
+	if (a === b) return true
+	if (!a || !b) return false
+	// `updated_at` changes on USER_UPDATED (email, metadata, ...), so real edits still propagate
+	return a.id === b.id && a.updated_at === b.updated_at && a.email === b.email
 }
 
 interface AuthContextType {
@@ -51,20 +70,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
 	useEffect(() => {
 		// Set up auth state listener
+		// Security: Do not log sensitive user information
+		const applySession = (next: Session | null) => {
+			setSession((prev) => (isSameSession(prev, next) ? prev : next))
+			// Compared separately: a token refresh replaces the session but not the user
+			setUser((prev) => {
+				const nextUser = next?.user ?? null
+				return isSameUser(prev, nextUser) ? prev : nextUser
+			})
+			setLoading(false)
+		}
+
 		const {
 			data: { subscription },
-		} = supabase.auth.onAuthStateChange((event, session) => {
-			// Security: Do not log sensitive user information 
-			setSession(session)
-			setUser(session?.user ?? null)
-			setLoading(false)
+		} = supabase.auth.onAuthStateChange((_event, session) => {
+			applySession(session)
 		})
 
 		// Check for existing session
 		supabase.auth.getSession().then(({ data: { session } }) => {
-			setSession(session)
-			setUser(session?.user ?? null)
-			setLoading(false)
+			applySession(session)
 		})
 
 		return () => subscription.unsubscribe()
@@ -127,17 +152,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 		return { error }
 	}
 
-	const value = {
-		user,
-		session,
-		loading,
-		signUp,
-		signIn,
-		signOut,
-		resetPassword,
-		verifyOtp,
-		resendOtp,
-	}
+	// The action functions don't read component state, so only the auth state
+	// needs to drive re-renders of the 50+ components that call useAuth()
+	const value = useMemo(
+		() => ({
+			user,
+			session,
+			loading,
+			signUp,
+			signIn,
+			signOut,
+			resetPassword,
+			verifyOtp,
+			resendOtp,
+		}),
+		[user, session, loading],
+	)
 
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

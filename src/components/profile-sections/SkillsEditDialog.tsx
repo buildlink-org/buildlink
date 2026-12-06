@@ -155,10 +155,10 @@ const SkillsEditDialog = ({
                 skills.map((skill, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border animate-fade-in">
+                    className="flex items-center justify-between p-4 bg-muted rounded-lg border animate-fade-in">
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-medium text-gray-900">
+                        <span className="font-medium text-foreground">
                           {skill.name}
                         </span>
                         <Button

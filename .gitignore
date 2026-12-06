@@ -50,6 +50,9 @@ tests/*
 !tests/student-signup-profile.test.tsx
 !tests/student-profile-ui.test.tsx
 !tests/student-profile-edit.test.tsx
+!tests/auth-context.test.tsx
+!tests/page-skeletons.test.tsx
+!tests/opportunity-flow.test.tsx
 .vscode
 
 *.pdf

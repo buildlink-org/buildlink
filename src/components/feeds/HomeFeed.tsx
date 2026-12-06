@@ -331,7 +331,7 @@ const HomeFeed = ({ activeFilter }: HomeFeedProps) => {
 	if (initialLoading) {
 		return (
 			<div className="core-vertical-grid w-full min-w-0">
-				<div className="min-w-0 rounded-lg bg-gradient-to-r from-primary to-primary/80 p-4 text-white sm:p-6">
+				<div className="min-w-0 rounded-lg bg-gradient-to-r from-primary-500 to-primary-500/80 p-4 text-white sm:p-6">
 					<div className="mb-4 flex items-start justify-between">
 						<div className="min-w-0">
 							<h2 className="mb-2 text-xl font-bold leading-tight sm:text-2xl">Welcome to BuildLink Kenya</h2>
@@ -347,7 +347,7 @@ const HomeFeed = ({ activeFilter }: HomeFeedProps) => {
 									(statsData?.data?.studentsCount?.toLocaleString() ?? "0") // Fixed: added toLocaleString
 								)}
 							</div>
-							<div className="text-sm text-primary-foreground/80">Students</div>
+							<div className="text-sm text-white/80">Students</div>
 						</div>
 						<div className="text-center">
 							<div className="text-xl font-bold sm:text-2xl">
@@ -357,7 +357,7 @@ const HomeFeed = ({ activeFilter }: HomeFeedProps) => {
 									(statsData?.data?.professionalsCount?.toLocaleString() ?? "0") // Fixed: added toLocaleString
 								)}
 							</div>
-							<div className="text-sm text-primary-foreground/80">Professionals</div>
+							<div className="text-sm text-white/80">Professionals</div>
 						</div>
 						<div className="text-center">
 							<div className="text-xl font-bold sm:text-2xl">
@@ -367,7 +367,7 @@ const HomeFeed = ({ activeFilter }: HomeFeedProps) => {
 									(statsData?.data?.companiesCount?.toLocaleString() ?? "0") // Fixed: added toLocaleString
 								)}
 							</div>
-							<div className="text-sm text-primary-foreground/80">Companies</div>
+							<div className="text-sm text-white/80">Companies</div>
 						</div>
 					</div>
 				</div>
@@ -380,7 +380,7 @@ const HomeFeed = ({ activeFilter }: HomeFeedProps) => {
 	return (
 		<div className="core-vertical-grid w-full min-w-0">
 			{/* Stats Banner */}
-			<div className="min-w-0 rounded-lg bg-gradient-to-r from-primary to-primary/80 p-4 text-white sm:p-6">
+			<div className="min-w-0 rounded-lg bg-gradient-to-r from-primary-500 to-primary-500/80 p-4 text-white sm:p-6">
 				<div className="mb-4 flex items-start justify-between">
 					<div className="min-w-0">
 						<h2 className="mb-2 text-xl font-bold leading-tight sm:text-2xl">Welcome to BuildLink Kenya</h2>
@@ -390,15 +390,15 @@ const HomeFeed = ({ activeFilter }: HomeFeedProps) => {
 				<div className="grid min-w-0 grid-cols-3 gap-2 sm:gap-4">
 					<div className="text-center">
 						<div className="text-xl font-bold sm:text-2xl">{isLoadingStats ? <div className="mx-auto h-8 w-16 animate-pulse rounded bg-white/20 sm:w-24" /> : (statsData?.data?.studentsCount?.toLocaleString() ?? "0")}</div>
-						<div className="text-sm text-primary-foreground/80">Students</div>
+						<div className="text-sm text-white/80">Students</div>
 					</div>
 					<div className="text-center">
 						<div className="text-xl font-bold sm:text-2xl">{isLoadingStats ? <div className="mx-auto h-8 w-16 animate-pulse rounded bg-white/20 sm:w-24" /> : (statsData?.data?.professionalsCount?.toLocaleString() ?? "0")}</div>
-						<div className="text-sm text-primary-foreground/80">Professionals</div>
+						<div className="text-sm text-white/80">Professionals</div>
 					</div>
 					<div className="text-center">
 						<div className="text-xl font-bold sm:text-2xl">{isLoadingStats ? <div className="mx-auto h-8 w-16 animate-pulse rounded bg-white/20 sm:w-24" /> : (statsData?.data?.companiesCount?.toLocaleString() ?? "0")}</div>
-						<div className="text-sm text-primary-foreground/80">Companies</div>
+						<div className="text-sm text-white/80">Companies</div>
 					</div>
 				</div>
 			</div>

@@ -91,7 +91,7 @@ const RepostDialog = ({ isOpen, onClose, post, onRepost }: RepostDialogProps) =>
           </div>
 
           {/* Original post preview */}
-          <div className="border rounded-lg p-3 bg-gray-50">
+          <div className="border rounded-lg p-3 bg-muted">
             <div className="flex items-center space-x-2 mb-2">
               <Avatar className="h-6 w-6">
                 <AvatarImage src={post.profiles?.avatar} />
@@ -103,7 +103,7 @@ const RepostDialog = ({ isOpen, onClose, post, onRepost }: RepostDialogProps) =>
                 {post.profiles?.full_name || 'Anonymous User'}
               </span>
             </div>
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-foreground">
               {post.content && post.content.length > 150 
                 ? `${post.content.substring(0, 150)}...` 
                 : post.content || 'No content'

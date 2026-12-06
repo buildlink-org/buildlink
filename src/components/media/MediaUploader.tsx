@@ -255,7 +255,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
               return (
                 <div
                   key={item.id}
-                  className={`group relative aspect-square rounded-lg border overflow-hidden bg-slate-100 ${
+                  className={`group relative aspect-square rounded-lg border overflow-hidden bg-muted ${
                     isCover ? "ring-2 ring-primary" : ""
                   }`}
                 >
@@ -277,7 +277,7 @@ export const MediaUploader: React.FC<MediaUploaderProps> = ({
                         <button
                           type="button"
                           onClick={() => handleSelectThumbnail(idx)}
-                          className="bg-white/90 hover:bg-white text-yellow-600 p-1 rounded-full text-xs shadow"
+                          className="bg-white/90 hover:bg-white text-amber-600 p-1 rounded-full text-xs shadow"
                           title="Select Thumbnail"
                           aria-label="Select Thumbnail"
                         >

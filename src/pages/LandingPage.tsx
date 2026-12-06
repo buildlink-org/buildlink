@@ -20,7 +20,7 @@ const LandingPage = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 [color-scheme:light]">
+    <div className="light min-h-screen bg-background text-foreground [color-scheme:light]">
       <Header />
       <HeroSection />
       <AboutSection />

@@ -31,7 +31,7 @@ const SkillUpHeader = () => {
   ];
 
   return (
-    <header className="min-w-0 overflow-hidden rounded-lg bg-gradient-to-r from-primary to-primary/80 p-4 text-white sm:p-6">
+    <header className="min-w-0 overflow-hidden rounded-lg bg-gradient-to-r from-primary-500 to-primary-500/80 p-4 text-white sm:p-6">
       <div className="mb-4">
         <h1 className="mb-2 text-xl font-bold leading-tight sm:text-2xl">
           Resource Hub
