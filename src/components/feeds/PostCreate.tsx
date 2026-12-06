@@ -36,6 +36,7 @@ import {
 	ExperienceLevel,
 	PostCategory,
 } from "@/types/posts"
+import { buildOpportunityContent } from "@/lib/opportunity"
 
 export const PostCreate = () => {
 	const { user } = useAuth()
@@ -148,9 +149,14 @@ export const PostCreate = () => {
 				}${projectSubjectMatter.trim()}`
 			} else if (postType === "opportunity") {
 				categoryToSave = "opportunity"
-				contentToSave = `### ${opportunityTitle.trim() || "Untitled Opportunity"}\n🏢 ${
-					opportunityCompany.trim() || "Undisclosed"
-				}\n📍 ${opportunityLocation.trim() || "Undisclosed"}\n💼 Type: ${opportunityType} • 🎯 Experience: ${opportunityExperience}\n\n${opportunityDescription.trim()}`
+				contentToSave = buildOpportunityContent({
+					title: opportunityTitle,
+					company: opportunityCompany,
+					location: opportunityLocation,
+					type: opportunityType,
+					experience: opportunityExperience,
+					description: opportunityDescription,
+				})
 			} else {
 				categoryToSave = "industry"
 				contentToSave = expressContent.trim()
@@ -325,9 +331,14 @@ export const PostCreate = () => {
 				}${projectSubjectMatter.trim()}`
 			} else if (postType === "opportunity") {
 				finalCategory = "opportunity"
-				finalContent = `### ${opportunityTitle.trim()}\n🏢 ${
-					opportunityCompany.trim() || "Undisclosed"
-				}\n📍 ${opportunityLocation.trim()}\n💼 Type: ${opportunityType} • 🎯 Experience: ${opportunityExperience}\n\n${opportunityDescription.trim()}`
+				finalContent = buildOpportunityContent({
+					title: opportunityTitle,
+					company: opportunityCompany,
+					location: opportunityLocation,
+					type: opportunityType,
+					experience: opportunityExperience,
+					description: opportunityDescription,
+				})
 			}
 
 			const { error } = await postsService.createPost({
@@ -365,7 +376,7 @@ export const PostCreate = () => {
 		return (
 			<Card className="border-0 shadow-sm">
 				<CardContent className="p-6 text-center">
-					<p className="text-gray-600">Please sign in to create posts</p>
+					<p className="text-muted-foreground">Please sign in to create posts</p>
 				</CardContent>
 			</Card>
 		)
@@ -406,7 +417,7 @@ export const PostCreate = () => {
 								<span
 									className={cn(
 										"text-xs font-mono",
-										expressContent.length > 550 ? "text-amber-600 font-semibold" : "text-muted-foreground"
+										expressContent.length > 550 ? "text-amber-600 dark:text-amber-400 font-semibold" : "text-muted-foreground"
 									)}
 								>
 									{expressContent.length} / 600 characters
@@ -462,7 +473,7 @@ export const PostCreate = () => {
 										className={cn(
 											"text-xs font-mono",
 											projectSubjectMatter.length > 90
-												? "text-amber-600 font-semibold"
+												? "text-amber-600 dark:text-amber-400 font-semibold"
 												: "text-muted-foreground"
 										)}
 									>
@@ -580,7 +591,7 @@ export const PostCreate = () => {
 										className={cn(
 											"text-xs font-mono",
 											opportunityDescription.length > 550
-												? "text-amber-600 font-semibold"
+												? "text-amber-600 dark:text-amber-400 font-semibold"
 												: "text-muted-foreground"
 										)}
 									>

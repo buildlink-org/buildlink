@@ -290,7 +290,7 @@ const EditPostDialog = ({
                 {imageEntries.map((item, idx) => (
                   <div
                     key={item.id}
-                    className={`group relative h-28 rounded-lg border overflow-hidden bg-slate-100 ${
+                    className={`group relative h-28 rounded-lg border overflow-hidden bg-muted ${
                       idx === 0 ? "ring-2 ring-primary" : ""
                     }`}
                   >
@@ -314,7 +314,7 @@ const EditPostDialog = ({
                           <button
                             type="button"
                             onClick={() => makeCoverImage(idx)}
-                            className="bg-white/90 hover:bg-white text-yellow-600 p-1 rounded-full text-xs"
+                            className="bg-white/90 hover:bg-white text-amber-600 p-1 rounded-full text-xs"
                             title="Set as Cover"
                           >
                             <Star className="h-3 w-3 fill-yellow-500" />
@@ -363,7 +363,7 @@ const EditPostDialog = ({
               type="button"
               variant="ghost"
               size="sm"
-              className="text-gray-600"
+              className="text-muted-foreground"
               disabled={imageEntries.length >= 10}
               onClick={() => imageInputRef.current?.click()}>
               <Camera className="h-4 w-4 mr-2" />
@@ -382,7 +382,7 @@ const EditPostDialog = ({
               type="button"
               variant="ghost"
               size="sm"
-              className="text-gray-600"
+              className="text-muted-foreground"
               disabled={Boolean(documentFile || (post?.document_url && !removeExistingDocument))}
               onClick={() => documentInputRef.current?.click()}>
               <FileText className="h-4 w-4 mr-2" />
@@ -404,7 +404,7 @@ const EditPostDialog = ({
                 <h4 className="text-sm font-medium">PDF Document</h4>
                 <button
                   type="button"
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  className="text-muted-foreground hover:text-foreground transition-colors"
                   onClick={handleRemoveDocument}>
                   <X className="h-4 w-4" />
                 </button>

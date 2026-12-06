@@ -31,7 +31,7 @@ const BannerCropper: React.FC<BannerCropperProps> = ({
 }) => {
   return (
     <div className="w-full flex flex-col items-center space-y-2">
-      <div className="relative w-full h-40 bg-gray-100 rounded-lg overflow-hidden" style={{ aspectRatio: `${aspect} / 1` }}>
+      <div className="relative w-full h-40 bg-muted rounded-lg overflow-hidden" style={{ aspectRatio: `${aspect} / 1` }}>
         <Cropper
           image={selectedImage}
           crop={crop}

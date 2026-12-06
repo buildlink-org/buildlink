@@ -6,7 +6,15 @@ import {
 } from "@/services/directMessagesService"
 import { supabase } from "@/integrations/supabase/client"
 
+/** Tabs of the floating inbox; submissions/interests belong to opportunity posts */
+export type InboxTab = "inbox" | "chat" | "submissions" | "interests"
+
 interface MessagingState {
+  /** Ask the floating widget to open on a given tab (e.g. from a notification) */
+  inboxRequest: { tab: InboxTab; applicationId?: string; nonce: number } | null
+  openInbox: (tab: InboxTab, applicationId?: string) => void
+  clearInboxRequest: () => void
+
   // Current user
   currentUserId: string | null
 
@@ -64,6 +72,11 @@ export const useMessagingStore =
   create<MessagingState>((set, get) => ({
     
     // ─── STATE ───────────────────────────────────────
+    inboxRequest: null,
+    openInbox: (tab, applicationId) =>
+      set({ inboxRequest: { tab, applicationId, nonce: Date.now() } }),
+    clearInboxRequest: () => set({ inboxRequest: null }),
+
     currentUserId: null,
     recipientId: null,
     recipientName: null,

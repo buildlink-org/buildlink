@@ -5,14 +5,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import SignInForm from "./SignInForm"
 import SignUpForm from "./SignUpForm"
 import OtpVerificationModal from "./OTPVerifyModal"
-import { Sun, Moon } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { useTheme } from "@/contexts/ThemeContext"
+import ThemeToggle from "@/components/ThemeToggle"
+import { AuthPageSkeleton } from "@/components/skeletons/PageSkeletons"
 import buildlinkLogo from "@/assets/buildlink-logo.png?w=240&quality=90&format=webp"
 
 const AuthPage = () => {
 	const { user, loading } = useAuth()
-	const { theme, toggleTheme } = useTheme()
 
 	const [isOtpModalOpen, setIsOtpModalOpen] = useState(false)
 	const [otpEmail, setOtpEmail] = useState("")
@@ -38,11 +36,7 @@ const AuthPage = () => {
 	}
 
 	if (loading) {
-		return (
-			<div className="flex min-h-screen items-center justify-center bg-background">
-				<div className="h-32 w-32 animate-spin rounded-full border-b-2 border-primary"></div>
-			</div>
-		)
+		return <AuthPageSkeleton />
 	}
 
 	return (
@@ -52,14 +46,7 @@ const AuthPage = () => {
 
 				{/* Theme toggle — top-right corner */}
 				<div className="absolute right-4 top-4">
-					<Button
-						variant="ghost"
-						size="icon"
-						onClick={toggleTheme}
-						aria-label="Toggle theme"
-					>
-						{theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-					</Button>
+					<ThemeToggle />
 				</div>
 
 				{/* Logo + brand */}

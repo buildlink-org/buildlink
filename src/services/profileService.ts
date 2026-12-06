@@ -59,12 +59,16 @@ export const profileService = {
 
 	async getStats() {
 		try {
-			// Method 1: Use separate count queries (more reliable)
-			const { count: professionalsCount, error: professionalsError } = await supabase.from("profiles").select("*", { count: "exact" }).in("user_type", ["professional"])
+			// Count-only queries (`head: true` returns no rows), run in parallel.
+			// Without `head`, each query downloaded every matching profile row.
+			const countByType = (userType: string) =>
+				supabase.from("profiles").select("id", { count: "exact", head: true }).eq("user_type", userType)
 
-			const { count: studentsCount, error: studentError } = await supabase.from("profiles").select("*", { count: "exact" }).in("user_type", ["student"])
-
-			const { count: companiesCount, error: companiesError } = await supabase.from("profiles").select("*", { count: "exact" }).eq("user_type", "company")
+			const [
+				{ count: professionalsCount, error: professionalsError },
+				{ count: studentsCount, error: studentError },
+				{ count: companiesCount, error: companiesError },
+			] = await Promise.all([countByType("professional"), countByType("student"), countByType("company")])
 
 			if (professionalsError) {
 				console.error("Error counting professionals:", professionalsError)

@@ -88,7 +88,7 @@ const ShareProfileDialog: React.FC<ShareProfileDialogProps> = ({ profileId, prof
 						</Button>
 						<Button onClick={handleCopy} variant="outline" className="flex-1 gap-2">
 							{copied ? (
-								<Check className="h-4 w-4 text-green-600" aria-hidden="true" />
+								<Check className="h-4 w-4 text-green-600 dark:text-green-400" aria-hidden="true" />
 							) : (
 								<Copy className="h-4 w-4" aria-hidden="true" />
 							)}

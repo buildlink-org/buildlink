@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { Share2, MoreHorizontal, Edit, Trash2, ExternalLink, ThumbsUp, MessageSquare, Repeat2, FileText, Eye, Download } from "lucide-react"
+import { useState, useRef, useMemo, lazy, Suspense } from "react"
+import { Share2, MoreHorizontal, Edit, Trash2, ExternalLink, ThumbsUp, MessageSquare, Repeat2, FileText, Eye, Download, Inbox, Sparkles } from "lucide-react"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -19,6 +19,11 @@ import { OptimizedImage } from "@/components/ui/optimized-image"
 import { useNavigate } from "react-router-dom"
 import { getFilenameFromUrl, handleProfileClick, downloadFile } from "@/lib/utils"
 import ReadMoreText from "./ReadMore"
+import { parseOpportunityContent } from "@/lib/opportunity"
+import OpportunitySummary from "@/components/opportunities/OpportunitySummary"
+import ApplicationStatusBadge from "@/components/opportunities/ApplicationStatusBadge"
+import { useMyApplications, useMySubmissions } from "@/hooks/useOpportunityApplications"
+import { useMessagingStore } from "@/stores/messagingStore"
 import { parsePostImages } from "@/lib/uploadUtils"
 import MediaLightbox from "@/components/ui/media-lightbox"
 import {
@@ -28,7 +33,10 @@ import {
 	CarouselPrevious,
 	CarouselNext,
 } from "@/components/ui/carousel"
-import { PdfViewerModal } from "@/components/media/PdfViewerModal"
+// pdf.js is ~440 KB — only download it once someone opens a PDF
+const PdfViewerModal = lazy(() => import("@/components/media/PdfViewerModal"))
+// Only needed once someone taps INTERESTED
+const OpportunityApplyDialog = lazy(() => import("@/components/opportunities/OpportunityApplyDialog"))
 
 interface PostCardProps {
 	post: Post
@@ -52,6 +60,9 @@ const PostCard = ({ post, isLiked = false, onLike, onComment, onShare, onRepost,
 	const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 	const [showShareDialog, setShowShareDialog] = useState(false)
 	const [pdfModalOpen, setPdfModalOpen] = useState(false)
+	// Mount (and fetch) the viewer on first open, then keep it mounted so the close animation still plays
+	const pdfRequested = useRef(false)
+	if (pdfModalOpen) pdfRequested.current = true
 	const [isDeleting, setIsDeleting] = useState(false)
 	const [isPrefetching, setIsPrefetching] = useState(false)
 
@@ -126,16 +137,34 @@ const PostCard = ({ post, isLiked = false, onLike, onComment, onShare, onRepost,
 
 	const isProjectPost = post.location === "project" || (post as any).category === "project"
 	const isOpportunityPost = post.location === "opportunity" || (post as any).category === "opportunity"
+	const opportunity = useMemo(() => (isOpportunityPost ? parseOpportunityContent(post.content) : null), [isOpportunityPost, post.content])
+	const isOwnOpportunity = isOpportunityPost && !!user && post.author_id === user.id
+	const { byPostId: myApplications } = useMyApplications({ enabled: isOpportunityPost && !isOwnOpportunity })
+	const { countByPostId: submissionCounts } = useMySubmissions({ enabled: isOwnOpportunity })
+	const myApplication = isOpportunityPost ? myApplications.get(post.id) : undefined
+	const submissionCount = submissionCounts.get(post.id) ?? 0
+	const openInbox = useMessagingStore((state) => state.openInbox)
+	const [applyOpen, setApplyOpen] = useState(false)
+	const applyRequested = useRef(false)
+	if (applyOpen) applyRequested.current = true
+
+	const handleInterested = () => {
+		if (!user) {
+			navigate("/auth")
+			return
+		}
+		setApplyOpen(true)
+	}
 
 	const getCategoryColor = (category: string) => {
 		const colors = {
-			general: "bg-gray-100 text-gray-800",
-			industry: "bg-amber-100 text-amber-800",
-			project: "bg-blue-100 text-blue-800",
-			opportunity: "bg-emerald-100 text-emerald-800",
-			career: "bg-emerald-100 text-emerald-800",
-			technical: "bg-purple-100 text-purple-800",
-			news: "bg-orange-100 text-orange-800",
+			general: "bg-muted text-foreground",
+			industry: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200",
+			project: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200",
+			opportunity: "bg-primary/10 text-primary dark:bg-primary/25",
+			career: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200",
+			technical: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200",
+			news: "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200",
 		}
 		return colors[category as keyof typeof colors] || colors.general
 	}
@@ -216,14 +245,56 @@ const PostCard = ({ post, isLiked = false, onLike, onComment, onShare, onRepost,
 
 			<CardContent className="min-w-0 px-4 pb-4 pt-0 sm:px-6 sm:pb-6">
 				<div className="space-y-3">
-					<div>
-						<p className="whitespace-pre-wrap text-muted-foreground">
-							<ReadMoreText
-								text={post.content}
-								maxLength={300}
-							/>
-						</p>
-					</div>
+					{opportunity ? (
+						<OpportunitySummary
+							details={opportunity}
+							descriptionMaxLength={220}
+						/>
+					) : (
+						<div>
+							<p className="whitespace-pre-wrap text-muted-foreground">
+								<ReadMoreText
+									text={post.content}
+									maxLength={300}
+								/>
+							</p>
+						</div>
+					)}
+
+					{isOpportunityPost && (
+						<div className="flex flex-wrap items-center gap-2">
+							{isOwnOpportunity ? (
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => openInbox("submissions")}
+									className="gap-1.5">
+									<Inbox className="h-4 w-4" aria-hidden />
+									{submissionCount > 0
+										? `View submissions (${submissionCount})`
+										: "No submissions yet"}
+								</Button>
+							) : myApplication ? (
+								<>
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => setApplyOpen(true)}>
+										View application
+									</Button>
+									<ApplicationStatusBadge status={myApplication.status} />
+								</>
+							) : (
+								<Button
+									size="sm"
+									onClick={handleInterested}
+									className="gap-1.5 font-semibold uppercase tracking-wide">
+									<Sparkles className="h-4 w-4" aria-hidden />
+									Interested
+								</Button>
+							)}
+						</div>
+					)}
 
 					{/* Project posts use Image Carousel; others use standard grid */}
 					{isProjectPost && postImages.length > 0 ? (
@@ -426,13 +497,36 @@ const PostCard = ({ post, isLiked = false, onLike, onComment, onShare, onRepost,
 			/>
 
 			{/* Presentable PDF Viewer Modal */}
-			{post.document_url && (
-				<PdfViewerModal
-					open={pdfModalOpen}
-					onOpenChange={setPdfModalOpen}
-					url={post.document_url}
-					name={post.document_name}
-				/>
+			{post.document_url && pdfRequested.current && (
+				<Suspense fallback={null}>
+					<PdfViewerModal
+						open={pdfModalOpen}
+						onOpenChange={setPdfModalOpen}
+						url={post.document_url}
+						name={post.document_name}
+					/>
+				</Suspense>
+			)}
+			{isOpportunityPost && applyRequested.current && (
+				<Suspense fallback={null}>
+					<OpportunityApplyDialog
+						open={applyOpen}
+						onOpenChange={setApplyOpen}
+						postId={post.id}
+						details={
+							opportunity ?? {
+								title: "Opportunity",
+								company: "",
+								location: "",
+								type: "",
+								experience: "",
+								description: post.content,
+							}
+						}
+						posterName={post.profiles?.full_name || post.user?.full_name}
+						existingApplication={myApplication}
+					/>
+				</Suspense>
 			)}
 		</Card>
 	)

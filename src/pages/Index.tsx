@@ -1,17 +1,21 @@
-import { useState, useCallback, ReactNode } from "react"
+import { useState, useCallback, ReactNode, lazy, Suspense } from "react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useNavigate } from "react-router-dom"
 import TopBar from "@/components/TopBar"
 import CorePageGrid from "@/components/CorePageGrid"
 import HomeFeed from "@/components/feeds/HomeFeed"
-import SkillUpFeed from "@/components/feeds/SkillUpFeed"
-import PostCreate from "@/components/feeds/PostCreate"
-import ProfileBoard from "@/components/feeds/ProfileBoard"
+// Only the home feed is needed on first load; the other tabs download when visited
+const SkillUpFeed = lazy(() => import("@/components/feeds/SkillUpFeed"))
+const PostCreate = lazy(() => import("@/components/feeds/PostCreate"))
+const ProfileBoard = lazy(() => import("@/components/feeds/ProfileBoard"))
+
 import ResponsiveNavigation from "@/components/ResponsiveNavigation"
 import ContentFilters from "@/components/ContentFilters"
 import { OfflineIndicator } from "@/components/OfflineIndicator"
 import FloatingMessagingWidget from "@/components/DirectMessages/FloatingMessageWidget"
 import SuggestedConnections from "@/components/profile/SuggestedConnections"
+import FeedLayout from "@/components/FeedLayout"
+import { TabContentSkeleton } from "@/components/skeletons/PageSkeletons"
 
 interface IndexProps {
 customContent?: ReactNode
@@ -29,7 +33,11 @@ const [activeTab, setActiveTab] = useState(initialTab)
 const [activeFilter, setActiveFilter] = useState("latest")
 const [loading, setLoading] = useState(false)
 
-const hasHomeSuggestions = activeTab === "home" && !!user
+// The "Suggested For You" rail is shown on the home feed only.
+const showSuggestionsRail = activeTab === "home" && !!user
+// Create post, resource hub and other people's profiles keep the home feed's narrower
+// content width, without the rail.
+const NARROW_CONTENT_TABS = ["home", "post", "skillup", "publicProfile"]
 
 const handleTabChange = useCallback(
 (tab: string) => {
@@ -76,7 +84,9 @@ handleTabChange("home")
 setActiveFilter("latest")
 }
 
-const renderActiveContent = () => {
+const renderActiveContent = () => <Suspense fallback={<TabContentSkeleton tab={activeTab} />}>{renderTab()}</Suspense>
+
+const renderTab = () => {
 switch (activeTab) {
 case "home":
 return <HomeFeed activeFilter={activeFilter} />
@@ -107,8 +117,12 @@ loading={loading}
 
 {/* Main Content — explicit header offset replaces top-12 positioning */}
 <CorePageGrid navigation={showNavigation ? <ResponsiveNavigation loading={loading} /> : undefined}>
-<div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-4">
-<main className={`core-vertical-grid min-w-0 ${hasHomeSuggestions ? "lg:col-span-8" : "lg:col-span-12"}`}>
+{activeTab === "profile" ? (
+<div className={`min-w-0 transition-opacity duration-300 ${loading ? "opacity-50" : "opacity-100"}`}>{renderActiveContent()}</div>
+) : (
+<FeedLayout
+reserveAsideSpace={NARROW_CONTENT_TABS.includes(activeTab)}
+aside={showSuggestionsRail ? <SuggestedConnections profileId={user.id} showEmpty layout="list" /> : undefined}>
 {/* Content Filters */}
 {shouldShowFilters && (
 <div>
@@ -122,16 +136,8 @@ filterType={activeTab}
 
 {/* Content Area */}
 <div className={`core-vertical-grid min-w-0 transition-opacity duration-300 ${loading ? "opacity-50" : "opacity-100"}`}>{renderActiveContent()}</div>
-</main>
-
-{hasHomeSuggestions && user && (
-<aside className="hidden min-w-0 lg:col-span-4 lg:block">
-<div className="sticky top-16">
-<SuggestedConnections profileId={user.id} showEmpty />
-</div>
-</aside>
+</FeedLayout>
 )}
-</div>
 </CorePageGrid>
 
 {user && <FloatingMessagingWidget />}

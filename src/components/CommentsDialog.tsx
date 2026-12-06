@@ -140,7 +140,7 @@ const CommentsDialog = ({ isOpen, onClose, postId, onCommentAdded }: CommentsDia
 			</Avatar>
 
 			<div className="flex-1">
-				<div className="bg-gray-50 rounded-lg p-3">
+				<div className="bg-muted rounded-lg p-3">
 					<div className="flex items-center justify-between mb-1">
 						<span className="font-medium text-sm">
 							{author.full_name || "Unknown User"}

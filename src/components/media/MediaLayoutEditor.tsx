@@ -293,12 +293,12 @@ export const MediaLayoutEditor: React.FC<MediaLayoutEditorProps> = ({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="h-full w-full bg-slate-100 flex items-center justify-center">
+                      <div className="h-full w-full bg-muted flex items-center justify-center">
                         <FileText className="h-6 w-6 text-red-500" />
                       </div>
                     )}
                     {isCover && (
-                      <span className="absolute top-0.5 left-0.5 bg-primary text-[8px] text-white px-1 rounded font-bold">
+                      <span className="absolute top-0.5 left-0.5 bg-primary text-[8px] text-primary-foreground px-1 rounded font-bold">
                         ★
                       </span>
                     )}
@@ -320,7 +320,7 @@ export const MediaLayoutEditor: React.FC<MediaLayoutEditorProps> = ({
               <span
                 className={`text-[11px] font-mono ${
                   (currentItem?.caption || "").length > 280
-                    ? "text-amber-600 font-semibold"
+                    ? "text-amber-600 dark:text-amber-400 font-semibold"
                     : "text-muted-foreground"
                 }`}
               >

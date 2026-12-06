@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -16,6 +17,18 @@ import {
 	getPostImageFiles,
 } from "@/components/media"
 import { POST_STATUS_PLACEHOLDERS, PostStatus } from "@/components/postStatusPlaceholders"
+import { EXPERIENCE_LEVELS, OPPORTUNITY_TYPES, type ExperienceLevel, type OpportunityType } from "@/types/posts"
+import { buildOpportunityContent } from "@/lib/opportunity"
+
+const CONTENT_LIMIT = 600
+
+const EMPTY_OPPORTUNITY = {
+	title: "",
+	company: "",
+	location: "",
+	type: "Full Time" as OpportunityType,
+	experience: "Competent" as ExperienceLevel,
+}
 
 interface CreatePostDialogProps {
 	onPostCreated?: () => void
@@ -35,6 +48,7 @@ export const CreatePostDialog = ({ onPostCreated }: CreatePostDialogProps) => {
 		content: "",
 		status: "industry",
 	})
+	const [opportunity, setOpportunity] = useState(EMPTY_OPPORTUNITY)
 	const [mediaItems, setMediaItems] = useState<MediaItem[]>([])
 	const [layoutEditorOpen, setLayoutEditorOpen] = useState(false)
 
@@ -69,7 +83,7 @@ export const CreatePostDialog = ({ onPostCreated }: CreatePostDialogProps) => {
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault()
-		if (!user || !formData.content.trim() || isLoading) return
+		if (!user || !canSubmit || isLoading) return
 
 		setIsLoading(true)
 		try {
@@ -116,8 +130,12 @@ export const CreatePostDialog = ({ onPostCreated }: CreatePostDialogProps) => {
 				document_name = pdfItem.name || pdfItem.file.name
 			}
 
+			const content = isOpportunity
+				? buildOpportunityContent({ ...opportunity, description: formData.content })
+				: formData.content.trim()
+
 			const { error } = await postsService.createPost({
-				content: formData.content.trim(),
+				content,
 				category: formData.status,
 				user_id: user.id,
 				image_url,
@@ -137,6 +155,7 @@ export const CreatePostDialog = ({ onPostCreated }: CreatePostDialogProps) => {
 				if (item.previewUrl) URL.revokeObjectURL(item.previewUrl)
 			})
 			setFormData({ content: "", status: "industry" })
+			setOpportunity(EMPTY_OPPORTUNITY)
 			setMediaItems([])
 			setOpen(false)
 			onPostCreated?.()
@@ -153,6 +172,11 @@ export const CreatePostDialog = ({ onPostCreated }: CreatePostDialogProps) => {
 	}
 
 	const isProject = formData.status === "project"
+	const isOpportunity = formData.status === "opportunity"
+	const canSubmit =
+		!!formData.content.trim() && (!isOpportunity || (!!opportunity.title.trim() && !!opportunity.location.trim()))
+	const setOpportunityField = <K extends keyof typeof EMPTY_OPPORTUNITY>(key: K, value: (typeof EMPTY_OPPORTUNITY)[K]) =>
+		setOpportunity((prev) => ({ ...prev, [key]: value }))
 	const allowPdf = formData.status !== "opportunity"
 
 	return (
@@ -188,21 +212,90 @@ export const CreatePostDialog = ({ onPostCreated }: CreatePostDialogProps) => {
 							</Select>
 						</div>
 
+						{isOpportunity && (
+							<div className="grid gap-4 sm:grid-cols-2">
+								<div className="space-y-2 sm:col-span-2">
+									<Label htmlFor="opportunity-title">Title</Label>
+									<Input
+										id="opportunity-title"
+										value={opportunity.title}
+										maxLength={120}
+										onChange={(e) => setOpportunityField("title", e.target.value)}
+										placeholder="e.g. Site Engineer"
+										required
+									/>
+								</div>
+								<div className="space-y-2">
+									<Label htmlFor="opportunity-company">Company (optional)</Label>
+									<Input
+										id="opportunity-company"
+										value={opportunity.company}
+										maxLength={120}
+										onChange={(e) => setOpportunityField("company", e.target.value)}
+										placeholder="e.g. Acme Builders"
+									/>
+								</div>
+								<div className="space-y-2">
+									<Label htmlFor="opportunity-location">Location</Label>
+									<Input
+										id="opportunity-location"
+										value={opportunity.location}
+										maxLength={120}
+										onChange={(e) => setOpportunityField("location", e.target.value)}
+										placeholder="e.g. Nairobi"
+										required
+									/>
+								</div>
+								<div className="space-y-2">
+									<Label htmlFor="opportunity-type">Type</Label>
+									<Select value={opportunity.type} onValueChange={(v) => setOpportunityField("type", v as OpportunityType)}>
+										<SelectTrigger id="opportunity-type">
+											<SelectValue />
+										</SelectTrigger>
+										<SelectContent>
+											{OPPORTUNITY_TYPES.map((type) => (
+												<SelectItem key={type} value={type}>
+													{type}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</div>
+								<div className="space-y-2">
+									<Label htmlFor="opportunity-experience">Experience</Label>
+									<Select
+										value={opportunity.experience}
+										onValueChange={(v) => setOpportunityField("experience", v as ExperienceLevel)}>
+										<SelectTrigger id="opportunity-experience">
+											<SelectValue />
+										</SelectTrigger>
+										<SelectContent>
+											{EXPERIENCE_LEVELS.map((level) => (
+												<SelectItem key={level} value={level}>
+													{level}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</div>
+							</div>
+						)}
+
 						<div className="space-y-2">
 							<div className="flex items-center justify-between">
-								<Label htmlFor="content">Content</Label>
+								<Label htmlFor="content">{isOpportunity ? "Description" : "Content"}</Label>
 								<span className="text-xs text-muted-foreground font-mono">
-									{formData.content.length} / 600 characters
+									{formData.content.length} / {CONTENT_LIMIT} characters
 								</span>
 							</div>
 							<Textarea
 								id="content"
 								value={formData.content}
-								maxLength={600}
+								maxLength={CONTENT_LIMIT}
 								onChange={(e) =>
 									setFormData((prev) => ({
 										...prev,
-										content: e.target.value.slice(0, 600),
+										content: e.target.value.slice(0, CONTENT_LIMIT),
 									}))
 								}
 								placeholder={POST_STATUS_PLACEHOLDERS[formData.status]}
@@ -229,7 +322,7 @@ export const CreatePostDialog = ({ onPostCreated }: CreatePostDialogProps) => {
 							>
 								Cancel
 							</Button>
-							<Button type="submit" disabled={isLoading || !formData.content.trim()}>
+							<Button type="submit" disabled={isLoading || !canSubmit}>
 								{isLoading ? "Creating..." : "Create Post"}
 							</Button>
 						</div>

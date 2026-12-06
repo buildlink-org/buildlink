@@ -11,11 +11,20 @@ import { Badge } from "@/components/ui/badge"
 import ConversationsList from "./ConversationList"
 import ConversationView from "./ConversationView"
 import RecipientInput from "./NewChatInput"
-import { useMessagingStore } from "@/stores/messagingStore"
+import { useMessagingStore, type InboxTab } from "@/stores/messagingStore"
+import SubmissionsPanel from "@/components/opportunities/SubmissionsPanel"
+import InterestsPanel from "@/components/opportunities/InterestsPanel"
 import { useAuth } from "@/contexts/AuthContext"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { directMessagesService } from "@/services/directMessagesService"
 
+
+const INBOX_TABS: { id: InboxTab; label: string }[] = [
+  { id: "inbox", label: "Messages" },
+  { id: "submissions", label: "Submissions" },
+  { id: "interests", label: "Interests" },
+  { id: "chat", label: "New Chat" },
+]
 
 interface UserListItem {
   id: string
@@ -33,10 +42,14 @@ const FloatingMessagingWidget: React.FC = () => {
   const setUnreadCounts = useMessagingStore((state) => state.setUnreadCounts)
   const subscribeToMessages = useMessagingStore((state) => state.subscribeToMessages)
   const unsubscribeFromMessages = useMessagingStore((state) => state.unsubscribeFromMessages)
+  const inboxRequest = useMessagingStore((state) => state.inboxRequest)
+  const clearInboxRequest = useMessagingStore((state) => state.clearInboxRequest)
 
   const [isOpen, setIsOpen] = useState(!!recipientId)
   const [selectedUser, setSelectedUser] = useState<UserListItem | null>(null)
-  const [activeTab, setActiveTab] = useState<"inbox" | "chat">("inbox")
+  const [activeTab, setActiveTab] = useState<InboxTab>("inbox")
+  // Application to highlight in Submissions / Interests (from a notification)
+  const [focusApplicationId, setFocusApplicationId] = useState<string | undefined>()
   const [animate, setAnimate] = useState(false)
 
           
@@ -152,6 +165,17 @@ useEffect(() => {
     }
   }, [recipientId, recipientName, recipientAvatar])
 
+  // 📥 Opened on a specific tab, e.g. from an application notification
+  useEffect(() => {
+    if (!inboxRequest) return
+    setIsOpen(true)
+    setSelectedUser(null)
+    clearRecipient()
+    setActiveTab(inboxRequest.tab)
+    setFocusApplicationId(inboxRequest.applicationId)
+    clearInboxRequest()
+  }, [inboxRequest, clearInboxRequest, clearRecipient])
+
   const handleOpen = () => {
     setActiveTab("inbox")
     setIsOpen(true)
@@ -163,6 +187,7 @@ useEffect(() => {
       setIsOpen(false)
       setSelectedUser(null)
       setActiveTab("inbox")
+      setFocusApplicationId(undefined)
       clearRecipient()
     }, 200)
   }
@@ -370,7 +395,7 @@ const handlePointerCancel = () => {
                             </div>
                           ) : (
                             <span className="text-sm font-semibold text-foreground">
-                              {activeTab === "chat" ? "New Message" : "Messages"}
+                              {activeTab === "chat" ? "New Message" : activeTab === "submissions" ? "Submissions" : activeTab === "interests" ? "Interests" : "Messages"}
                             </span>
                           )}
                         </div>
@@ -397,31 +422,32 @@ const handlePointerCancel = () => {
 
                       {/* TABS (only when no conversation is open) */}
                       {!selectedUser && (
-                        <div className="flex shrink-0 border-b border-border bg-card">
-                          <button
-                            onClick={() => setActiveTab("inbox")}
-                            className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${activeTab === "inbox"
-                              ? "border-b-2 border-primary bg-muted/40 text-primary"
-                              : "text-muted-foreground hover:text-foreground"
-                              }`}
-                          >
-                            Inbox
-                            {unreadCount > 0 && (
-                              <span className="ml-1.5 inline-flex items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] text-white">
-                                {unreadCount > 99 ? "99+" : unreadCount}
-                              </span>
-                            )}
-                          </button>
-
-                          <button
-                            onClick={() => setActiveTab("chat")}
-                            className={`flex-1 py-2.5 text-sm transition-colors ${activeTab === "chat"
-                              ? "border-b-2 border-primary text-primary"
-                              : "text-muted-foreground hover:text-foreground"
-                              }`}
-                          >
-                            New Chat
-                          </button>
+                        <div role="tablist" aria-label="Inbox sections" className="flex shrink-0 border-b border-border bg-card">
+                          {INBOX_TABS.map((tab) => {
+                            const selected = activeTab === tab.id
+                            return (
+                              <button
+                                key={tab.id}
+                                role="tab"
+                                aria-selected={selected}
+                                onClick={() => {
+                                  setActiveTab(tab.id)
+                                  setFocusApplicationId(undefined)
+                                }}
+                                className={`flex-1 whitespace-nowrap px-1 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${selected
+                                  ? "border-b-2 border-primary bg-muted/40 text-primary"
+                                  : "text-muted-foreground hover:text-foreground"
+                                  }`}
+                              >
+                                {tab.label}
+                                {tab.id === "inbox" && unreadCount > 0 && (
+                                  <span className="ml-1.5 inline-flex items-center justify-center rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] text-white">
+                                    {unreadCount > 99 ? "99+" : unreadCount}
+                                  </span>
+                                )}
+                              </button>
+                            )
+                          })}
                         </div>
                       )}
 
@@ -431,6 +457,14 @@ const handlePointerCancel = () => {
                         {/* INBOX */}
                         {activeTab === "inbox" && !selectedUser && (
                           <ConversationsList onSelectUser={handleSelectUser} />
+                        )}
+
+                        {/* OPPORTUNITIES: applications to my posts / applications I sent */}
+                        {activeTab === "submissions" && !selectedUser && (
+                          <SubmissionsPanel focusApplicationId={focusApplicationId} />
+                        )}
+                        {activeTab === "interests" && !selectedUser && (
+                          <InterestsPanel focusApplicationId={focusApplicationId} />
                         )}
 
                         {/* NEW CHAT */}

@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Heart, MessageCircle, Share, Repeat2, User } from 'lucide-react';
 import { searchService } from '@/services/searchService';
 import { useToast } from '@/hooks/use-toast';
+import { SearchResultsSkeleton } from "@/components/skeletons/PageSkeletons";
 
 interface SearchResultsProps {
   query: string;
@@ -52,9 +53,7 @@ const SearchResults = ({ query, onClose }: SearchResultsProps) => {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
+      <SearchResultsSkeleton rows={3} />
     );
   }
 
@@ -85,14 +84,14 @@ const SearchResults = ({ query, onClose }: SearchResultsProps) => {
                     </Avatar>
                     <div className="flex-1">
                       <h4 className="font-semibold">{post.profiles?.full_name}</h4>
-                      <p className="text-sm text-gray-600">{post.profiles?.profession}</p>
+                      <p className="text-sm text-muted-foreground">{post.profiles?.profession}</p>
                     </div>
                     {post.location && (
                       <Badge variant="secondary">{post.location}</Badge>
                     )}
                   </div>
                   
-                  <p className="text-gray-800 mb-3">{post.content}</p>
+                  <p className="text-foreground mb-3">{post.content}</p>
                   
                   <div className="flex items-center space-x-4 text-sm text-gray-500">
                     <span className="flex items-center space-x-1">
@@ -132,7 +131,7 @@ const SearchResults = ({ query, onClose }: SearchResultsProps) => {
                     </Avatar>
                     <div className="flex-1">
                       <h4 className="font-semibold">{profile.full_name}</h4>
-                      <p className="text-sm text-gray-600">{profile.profession}</p>
+                      <p className="text-sm text-muted-foreground">{profile.profession}</p>
                       {profile.organization && (
                         <p className="text-xs text-gray-500">{profile.organization}</p>
                       )}

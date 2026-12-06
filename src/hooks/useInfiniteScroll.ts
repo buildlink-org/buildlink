@@ -64,17 +64,21 @@ export const useInfiniteScroll = (options: UseInfiniteScrollOptions = {}) => {
       setHasMore(moreAvailable);
       offsetRef.current = nextOffset;
 
-      // Load interactions for new posts
+      // Show the posts now; the user's like/bookmark/repost state fills in when it arrives
+      // instead of holding the whole feed behind a second round-trip.
+      setLoading(false);
+      setInitialLoading(false);
+
       if (user && data && data.length > 0) {
         const postIds = data.map(post => post.id);
-        const { data: interactions } = await optimizedPostsService.getPostInteractionsOptimized(
-          postIds, 
-          user.id
-        );
-        
-        if (interactions) {
-          setPostInteractions(prev => ({ ...prev, ...interactions }));
-        }
+        void optimizedPostsService
+          .getPostInteractionsOptimized(postIds, user.id)
+          .then(({ data: interactions }) => {
+            if (interactions) {
+              // Don't overwrite a like/unlike the user made while this request was in flight
+              setPostInteractions(prev => ({ ...interactions, ...prev }));
+            }
+          });
       }
       
     } catch (err) {

@@ -393,7 +393,7 @@ const ShareDialog = ({ post, open, onOpenChange, onShare }: ShareDialogProps) =>
                 className="justify-start"
                 onClick={shareToWhatsApp}
               >
-                <MessageCircle className="h-4 w-4 mr-2 text-green-600" />
+                <MessageCircle className="h-4 w-4 mr-2 text-green-600 dark:text-green-400" />
                 WhatsApp
               </Button>
 
@@ -411,7 +411,7 @@ const ShareDialog = ({ post, open, onOpenChange, onShare }: ShareDialogProps) =>
                 className="justify-start"
                 onClick={shareToFacebook}
               >
-                <ExternalLink className="h-4 w-4 mr-2 text-blue-600" />
+                <ExternalLink className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
                 Facebook
               </Button>
 
@@ -420,7 +420,7 @@ const ShareDialog = ({ post, open, onOpenChange, onShare }: ShareDialogProps) =>
                 className="justify-start"
                 onClick={shareToLinkedIn}
               >
-                <ExternalLink className="h-4 w-4 mr-2 text-blue-700" />
+                <ExternalLink className="h-4 w-4 mr-2 text-blue-700 dark:text-blue-400" />
                 LinkedIn
               </Button>
             </div>
