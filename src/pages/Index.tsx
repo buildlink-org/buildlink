@@ -48,7 +48,7 @@ case "home":
 navigate("/")
 break
 case "post":
-navigate("/post")
+navigate("/create-post")
 break
 case "skillup":
 navigate("/resource-hub")
