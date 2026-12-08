@@ -54,6 +54,7 @@ const FloatingMessagingWidget: React.FC = () => {
 
           
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
 
 
  const [position, setPosition] = useState({
@@ -93,9 +94,6 @@ useEffect(() => {
 
   useEffect(() => {
     if (!isOpen) return
-
-    const isMobile = window.innerWidth < 768
-    if (!isMobile) return
 
     const scrollY = window.scrollY
     const previousStyles = {
@@ -145,6 +143,7 @@ useEffect(() => {
   // ✨ Animate panel
   useEffect(() => {
     if (isOpen) {
+      if (!panelRef.current?.contains(document.activeElement)) panelRef.current?.focus()
       const timeout = window.setTimeout(() => setAnimate(true), 10)
       return () => window.clearTimeout(timeout)
     } else {
@@ -303,15 +302,15 @@ const handlePointerCancel = () => {
       )}
 
       
-      {/* PANEL — Mobile: full-screen modal */}
+      {/* PANEL — full screen on phones, a centred pop-up from tablets up */}
       {isOpen && (
   <>
-    {/* Mobile backdrop */}
     <div
-      className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
+      className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${
         animate ? "opacity-100" : "opacity-0"
       }`}
       onClick={handleClose}
+      aria-hidden="true"
     />
 
     <div
@@ -320,20 +319,28 @@ const handlePointerCancel = () => {
         inset-0
         z-50
         flex
-        items-end
-        justify-end
+        items-center
+        justify-center
         p-0
-        md:items-end
-        md:justify-end
         md:p-6
         pointer-events-none
       "
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.stopPropagation()
+            handleClose()
+          }
+        }}
         role="dialog"
+        aria-modal="true"
         aria-label="Messages"
         className={`
+          outline-none
           relative
           flex
           flex-col
@@ -355,14 +362,16 @@ const handlePointerCancel = () => {
           pb-[env(safe-area-inset-bottom)]
           rounded-none
 
-          md:h-[min(650px,calc(100dvh-3rem))]
-          md:w-[460px]
+          md:h-[min(720px,calc(100dvh-3rem))]
+          md:w-[min(640px,calc(100vw-3rem))]
           md:rounded-2xl
+          md:pt-0
+          md:pb-0
 
           ${
             animate
-              ? "translate-y-0 translate-x-0 scale-100 opacity-100"
-              : "translate-y-8 translate-x-8 scale-95 opacity-0"
+              ? "translate-y-0 scale-100 opacity-100"
+              : "translate-y-4 scale-95 opacity-0"
           }
         `}
       >
