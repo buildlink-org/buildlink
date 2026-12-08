@@ -22,8 +22,12 @@ const TopBar = ({ onLogoClick, onMenuClick, loading }: TopBarProps) => {
 
 	return (
 		<header className="fixed top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-			<div className="mx-auto flex h-12 max-w-7xl items-center justify-between px-2 sm:px-4 md:px-8">
-				<div className="flex shrink-0 items-center gap-2">
+			{/*
+			  Mirrors CorePageGrid (nav = 3 of 12 columns) and FeedLayout (main = 8 of 12
+			  sub-columns on lg) so the search bar lines up with the main content column.
+			*/}
+			<div className="mx-auto flex h-12 w-full max-w-screen-2xl items-center gap-x-4 px-2 sm:px-4 md:grid md:grid-cols-12">
+				<div className="flex min-w-0 shrink-0 items-center gap-2 md:col-span-3">
 					<button
 						type="button"
 						onClick={onLogoClick}
@@ -39,11 +43,12 @@ const TopBar = ({ onLogoClick, onMenuClick, loading }: TopBarProps) => {
 					{loading && <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary" aria-label="Loading" role="status"></div>}
 				</div>
 
-				<div className="mx-2 hidden max-w-[38.5rem] flex-1 sm:flex lg:mx-4">
+				<div className="flex min-w-0 flex-1 items-center justify-end gap-4 md:col-span-9 lg:grid lg:grid-cols-12">
+				<div className="hidden min-w-0 flex-1 sm:flex lg:col-span-8">
 					<SearchDropdown />
-				</div> 
+				</div>
 
-				<div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
+				<div className="flex shrink-0 items-center justify-end gap-0.5 sm:gap-2 lg:col-span-4">
 					<SearchDialog>
 						<Button
 							variant="ghost"
@@ -81,6 +86,7 @@ const TopBar = ({ onLogoClick, onMenuClick, loading }: TopBarProps) => {
 					<ThemeToggle />
 					<EnhancedNotificationsDropdown />
 					<UserProfileButton />
+				</div>
 				</div>
 			</div>
 		</header>

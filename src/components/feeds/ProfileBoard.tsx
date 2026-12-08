@@ -21,6 +21,7 @@ import { Link } from "react-router-dom"
 import AboutActivitySection from "../profile-sections/details/AboutActivitySection"
 import CompanyProfileSections from "@/components/profile/CompanyProfileSections"
 import FeedLayout from "@/components/FeedLayout"
+import { profilePath } from "@/lib/profileUrl"
 import { TabContentSkeleton } from "@/components/skeletons/PageSkeletons"
 
 // ---------------------------------------------------------------------------
@@ -29,6 +30,7 @@ import { TabContentSkeleton } from "@/components/skeletons/PageSkeletons"
 
 interface ConnectionProfileRow {
 	id: string
+	slug?: string | null
 	full_name: string | null
 	avatar: string | null
 }
@@ -66,10 +68,10 @@ const ProfileRail = ({
 								return (
 									<Link
 										key={conn.id}
-										to={`/profile/${conn.id}`}
+										to={profilePath(conn)}
 										aria-label={`View ${name}'s profile`}
 										title={name}
-										className="group flex flex-col items-center gap-1.5 rounded-md p-1 transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+										className="group flex flex-col items-center gap-1.5 rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 										{conn.avatar ? (
 											<img
 												src={conn.avatar}
@@ -81,7 +83,7 @@ const ProfileRail = ({
 												{name.charAt(0).toUpperCase()}
 											</div>
 										)}
-										<span className="max-w-[60px] truncate text-[10px] leading-none text-muted-foreground group-hover:text-foreground">
+										<span className="max-w-[60px] truncate text-[10px] leading-none text-muted-foreground">
 											{conn.full_name?.split(" ")[0] || "Member"}
 										</span>
 									</Link>
@@ -133,7 +135,7 @@ const ProfileBoard = () => {
 
 			const { data: profiles } = await supabase
 				.from("profiles")
-				.select("id, full_name, avatar")
+				.select("id, slug, full_name, avatar")
 				.in("id", otherIds)
 
 			setConnections(profiles || [])
@@ -216,7 +218,7 @@ const ProfileBoard = () => {
 						<div className="relative flex items-center justify-between">
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm text-muted-foreground truncate">{isCompany ? "Staff" : "Portfolio Items"}</p>
-								<p className="text-2xl sm:text-4xl font-bold text-foreground">{isCompany ? (staffCountLoading ? "…" : staffCount ?? 0) : portfolio.length}</p>
+								<p className="text-xl sm:text-2xl font-bold text-foreground">{isCompany ? (staffCountLoading ? "…" : staffCount ?? 0) : portfolio.length}</p>
 							</div>
 							<div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${summaryTone.bg}`}>
 								<BriefcaseBusiness className={`h-5 w-5 sm:h-6 sm:w-6 ${summaryTone.text}`} aria-hidden="true" />
@@ -231,7 +233,7 @@ const ProfileBoard = () => {
 						<div className="relative flex items-center justify-between">
 							<div className="min-w-0">
 								<p className="text-xs sm:text-sm text-muted-foreground truncate">{isCompany ? "Following" : "Connections"}</p>
-								<p className="text-2xl sm:text-4xl font-bold text-foreground">{connectionsLoading ? "…" : connectionsCount}</p>
+								<p className="text-xl sm:text-2xl font-bold text-foreground">{connectionsLoading ? "…" : connectionsCount}</p>
 							</div>
 							<div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${summaryTone.bg}`}>
 								<Users className={`h-5 w-5 sm:h-6 sm:w-6 ${summaryTone.text}`} aria-hidden="true" />

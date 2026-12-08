@@ -65,7 +65,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 		? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50"
 		: userType === "professional"
 			? "border-professional-200 bg-professional-50 dark:border-professional-800 dark:bg-professional-900/50"
-			: "border-student-200 bg-student-100 dark:border-student-800 dark:bg-student-900/50"
+			: "border-border bg-card"
 
 	const persistPortfolio = async (updated: PortfolioItem[]) => {
 		setUpdating(true)
@@ -485,7 +485,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 										type="button"
 										aria-pressed={activeIndex === index}
 										onClick={() => setActiveIndex(index)}
-										className={`shrink-0 rounded-full border px-3 py-1 text-xs ${activeIndex === index ? "border-company-300 bg-company-100 font-medium text-company-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100" : "border-border bg-background text-muted-foreground hover:bg-accent"}`}>
+										className={`shrink-0 rounded-full border px-3 py-1 text-xs ${activeIndex === index ? "border-company-300 bg-company-100 font-medium text-company-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100" : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
 										{item.projectType || item.name}
 									</button>
 								))}

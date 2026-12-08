@@ -137,13 +137,13 @@ export default function SearchDropdown() {
 				</PopoverTrigger>
 
 				<PopoverContent
-					className="z-50 w-[min(var(--radix-popover-trigger-width),28rem)] p-0 shadow-lg"
+					className="z-50 w-[var(--radix-popover-trigger-width)] p-0 shadow-lg"
 					align="start"
 					onOpenAutoFocus={(e) => e.preventDefault()}
 					onCloseAutoFocus={(e) => e.preventDefault()}>
-					<div className="max-h-[420px] w-full max-w-md overflow-y-auto">
+					<div className="max-h-[420px] w-full overflow-y-auto">
 						{loading && (
-							<div className="flex w-full max-w-md items-center justify-center p-4 text-sm text-muted-foreground">
+							<div className="flex w-full items-center justify-center p-4 text-sm text-muted-foreground">
 								<div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-primary" />
 								Searching…
 							</div>
@@ -154,7 +154,7 @@ export default function SearchDropdown() {
 						) : (
 							<>
 								{/* Tabs Header */}
-								<div className="flex w-full max-w-md border-b bg-muted/30">
+								<div className="flex w-full border-b bg-muted/30">
 									<button
 										onClick={() => setActiveTab("people")}
 										className={`flex-1 px-2 py-2 text-xs font-medium transition ${activeTab === "people" ? "border-b-2 border-primary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
@@ -256,7 +256,7 @@ export default function SearchDropdown() {
 											{skills.map((skill, i) => (
 												<button
 													key={i}
-													className="w-full px-4 py-3 text-left hover:bg-accent"
+													className="w-full px-4 py-3 text-left hover:bg-muted hover:text-foreground"
 													onClick={() => setOpen(false)}>
 													{skill.name || skill}
 												</button>
@@ -268,7 +268,7 @@ export default function SearchDropdown() {
 											{opportunity.map((opp, i) => (
 												<button
 													key={i}
-													className="w-full px-4 py-3 text-left hover:bg-accent"
+													className="w-full px-4 py-3 text-left hover:bg-muted hover:text-foreground"
 													onClick={() => setOpen(false)}>
 													{opp.title || "Untitled opportunity"}
 												</button>

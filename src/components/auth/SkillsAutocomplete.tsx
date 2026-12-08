@@ -88,7 +88,7 @@ const SkillsAutocomplete = ({ options, selected, onChange, max = 5, placeholder 
                             {input.trim() && (
                                 <CommandEmpty
                                     onMouseDown={(e) => { e.preventDefault(); addSkill(input); }}
-                                    className="cursor-pointer py-3 text-center text-sm hover:bg-accent">
+                                    className="cursor-pointer py-3 text-center text-sm hover:bg-muted hover:text-foreground">
                                     Add &quot;{input}&quot;
                                 </CommandEmpty>
                             )}

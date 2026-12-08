@@ -37,7 +37,7 @@ const [loading, setLoading] = useState(false)
 const showSuggestionsRail = activeTab === "home" && !!user
 // Create post, resource hub and other people's profiles keep the home feed's narrower
 // content width, without the rail.
-const NARROW_CONTENT_TABS = ["home", "post", "skillup", "publicProfile"]
+const NARROW_CONTENT_TABS = ["home", "post", "skillup", "publicProfile", "postDetail"]
 
 const handleTabChange = useCallback(
 (tab: string) => {
@@ -48,7 +48,7 @@ case "home":
 navigate("/")
 break
 case "post":
-navigate("/post")
+navigate("/create-post")
 break
 case "skillup":
 navigate("/resource-hub")
@@ -98,6 +98,8 @@ case "profile":
 return <ProfileBoard />
 case "publicProfile":
 return customContent || <ProfileBoard />
+case "postDetail":
+return customContent
 default:
 return <HomeFeed activeFilter={activeFilter} />
 }

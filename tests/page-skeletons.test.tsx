@@ -21,6 +21,7 @@ describe("page skeleton loaders", () => {
 		["/profile/abc-123", "Loading profile…"],
 		["/profile/settings", "Loading settings…"],
 		["/search", "Loading search…"],
+		["/post/abc-123", "Loading post…"],
 		["/admin-analytics", "Loading analytics…"],
 	])("%s shows a page-shaped skeleton announced as %s", (path, label) => {
 		const { container } = renderAt(path)
@@ -40,7 +41,7 @@ describe("page skeleton loaders", () => {
 	})
 
 	it("keeps create post, resource hub and public profiles at the narrow width without a rail", () => {
-		for (const path of ["/create-post", "/resource-hub", "/profile/abc-123"]) {
+		for (const path of ["/create-post", "/resource-hub", "/profile/abc-123", "/post/abc-123"]) {
 			const { container, unmount } = renderAt(path)
 			expect(container.querySelector("main.lg\\:col-span-8")).not.toBeNull()
 			expect(container.querySelector("aside")).toBeNull()

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import type { ReactNode } from "react"
-import { MemoryRouter, Route, Routes } from "react-router-dom"
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom"
 import AboutActivitySection from "@/components/profile-sections/details/AboutActivitySection"
 import AboutEditDialog from "@/components/profile-sections/AboutEditDialog"
 import CertificationsSection from "@/components/profile-sections/details/CertificationsSection"
@@ -50,6 +50,18 @@ vi.mock("@/services/connectionsService", () => ({
 
 vi.mock("@/stores/messagingStore", () => ({
 	useMessagingStore: () => vi.fn(),
+}))
+
+// Test fixtures use short ids ("student-1") rather than UUIDs; treat every
+// URL segment as an id and let individual tests choose the readable slug
+const profileUrlMocks = vi.hoisted(() => ({
+	getProfileSlug: vi.fn(async () => null as string | null),
+}))
+vi.mock("@/lib/profileUrl", () => ({
+	isProfileId: () => true,
+	resolveProfileParam: async (param: string) => param,
+	getProfileSlug: profileUrlMocks.getProfileSlug,
+	profilePath: (p: { id: string; slug?: string | null }) => `/profile/${p.slug || p.id}`,
 }))
 
 vi.mock("@/components/profile/SuggestedConnections", () => ({
@@ -187,7 +199,9 @@ describe("student profile UI", () => {
 
 		expect(bioTab).toHaveAttribute("aria-selected", "true")
 		expect(bioTab.className).toContain("data-[state=active]:bg-[#fde68a]")
-		expect(bioTab.closest(".dark\\:bg-student-900\\/50")).not.toBeNull()
+		// Student section cards use the plain card background, not the beige student tint
+		expect(bioTab.closest(".bg-card")).not.toBeNull()
+		expect(bioTab.closest(".bg-student-100")).toBeNull()
 		expect(activityTab.className).toContain("bg-white")
 		expect(activityTab.className).toContain("dark:bg-slate-950")
 		expect(screen.getByText("Share your course, your interests, and what you're working towards.")).toBeInTheDocument()
@@ -737,5 +751,83 @@ describe("professional profile design", () => {
 		expect(screen.queryByText("Languages")).not.toBeInTheDocument()
 		// "Suggested For You" is shown on the home feed only, so public profiles have no recommendations rail
 		expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
+	})
+})
+
+describe("profile activity tab", () => {
+	const posts = Array.from({ length: 8 }, (_, i) => ({
+		id: `post-${i}`,
+		content: `Post number ${i}`,
+		created_at: new Date(Date.UTC(2026, 0, i + 1)).toISOString(),
+		likes_count: 0,
+		comments_count: 0,
+		reposts_count: 0,
+	}))
+
+	it("keeps Bio and Activity in the same space and shows only the latest post at first", async () => {
+		const user = userEvent.setup()
+		const { container } = render(
+			<AboutActivitySection
+				profile={emptyStudentProfile}
+				userPosts={posts}
+				publicProfile
+			/>,
+		)
+
+		// Both panels share one grid cell so the card height doesn't change between tabs
+		const panels = container.querySelectorAll('[role="tabpanel"]')
+		expect(panels).toHaveLength(2)
+		panels.forEach((panel) => expect(panel.className).toContain("[grid-area:1/1]"))
+
+		await user.click(screen.getByRole("tab", { name: "Activity" }))
+
+		// Newest first, one post only
+		expect(screen.getByText("Post number 7")).toBeInTheDocument()
+		expect(screen.queryByText("Post number 6")).not.toBeInTheDocument()
+		expect(screen.getByText("8 posts")).toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "Show previous posts (7)" }))
+		expect(screen.getByText("Post number 2")).toBeInTheDocument()
+		expect(screen.queryByText("Post number 1")).not.toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "Show more (2)" }))
+		expect(screen.getByText("Post number 0")).toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "Show latest only" }))
+		expect(screen.queryByText("Post number 6")).not.toBeInTheDocument()
+
+		// Leaving the tab collapses the list again
+		await user.click(screen.getByRole("button", { name: "Show previous posts (7)" }))
+		await user.click(screen.getByRole("tab", { name: "Bio" }))
+		await user.click(screen.getByRole("tab", { name: "Activity" }))
+		expect(screen.queryByText("Post number 6")).not.toBeInTheDocument()
+	})
+})
+
+describe("readable profile URLs", () => {
+	it("replaces the id in the address bar with the person's name slug", async () => {
+		publicProfileMocks.getPublicProfile.mockResolvedValue({ data: { ...emptyStudentProfile, id: "student-1" }, error: null })
+		publicProfileMocks.getConnectionStatus.mockResolvedValue({ data: null, error: null })
+		publicProfileMocks.recordProfileView.mockResolvedValue(undefined)
+		profileUrlMocks.getProfileSlug.mockResolvedValueOnce("test-student")
+
+		const ShowPath = () => <span data-testid="path">{useLocation().pathname}</span>
+		render(
+			<MemoryRouter initialEntries={["/profile/student-1"]}>
+				<Routes>
+					<Route
+						path="/profile/:profileId"
+						element={
+							<>
+								<PublicProfileView />
+								<ShowPath />
+							</>
+						}
+					/>
+				</Routes>
+			</MemoryRouter>,
+		)
+
+		await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/profile/test-student"))
 	})
 })

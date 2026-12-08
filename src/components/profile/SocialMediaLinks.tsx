@@ -64,18 +64,20 @@ const SocialMediaLinks: React.FC<SocialMediaLinksProps> = ({
             <Button
               key={platform}
               variant="outline"
-              size="sm"
+              size="icon"
               asChild
-              className="h-8"
+              className="h-9 w-9 rounded-md"
             >
+              {/* Icon only; the platform name stays available as the accessible
+                  name and as a hover tooltip */}
               <a
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2"
+                aria-label={`${formatPlatformName(platform)} (opens in a new tab)`}
+                title={formatPlatformName(platform)}
               >
                 {getIcon(platform)}
-                <span className="text-xs">{formatPlatformName(platform)}</span>
               </a>
             </Button>
           ))}

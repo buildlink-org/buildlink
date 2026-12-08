@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react"
-import { useParams } from "react-router-dom"
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -24,6 +24,7 @@ import SocialMediaLinks from "./SocialMediaLinks"
 import CompanyProfileSections from "./CompanyProfileSections"
 import { getProfileSubtitle } from "@/lib/profileDisplay"
 import { TabContentSkeleton } from "@/components/skeletons/PageSkeletons"
+import { getProfileSlug, isProfileId, resolveProfileParam } from "@/lib/profileUrl"
 
 type ConnectionStatus =
    | "not_connected"
@@ -37,9 +38,49 @@ type ConnectionStatus =
 // ---------------------------------------------------------------------------
 
 const PublicProfileView: React.FC = () => {
-  const { profileId } = useParams<{ profileId: string }>()
+  // The URL segment is the readable slug (/profile/jane-wanjiku) or, for
+  // older links, the profile id; everything below works with the id
+  const { profileId: profileParam } = useParams<{ profileId: string }>()
   const { user } = useAuth()
   const { toast } = useToast()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [profileId, setProfileId] = useState<string | null>(() =>
+    profileParam && isProfileId(profileParam) ? profileParam : null,
+  )
+  const [notFound, setNotFound] = useState(false)
+
+  useEffect(() => {
+    if (!profileParam) return
+    let active = true
+    setNotFound(false)
+    resolveProfileParam(profileParam).then((id) => {
+      if (!active) return
+      if (id) setProfileId(id)
+      else {
+        setProfileId(null)
+        setNotFound(true)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [profileParam])
+
+  // Show the person's name in the address bar instead of their id
+  useEffect(() => {
+    if (!profileId || !profileParam) return
+    let active = true
+    getProfileSlug(profileId).then((slug) => {
+      if (active && slug && slug !== profileParam) {
+        navigate(`/profile/${encodeURIComponent(slug)}${location.search}${location.hash}`, { replace: true })
+      }
+    })
+    return () => {
+      active = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileId, profileParam])
 
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
@@ -340,7 +381,23 @@ const renderButtons = () => {
 };
 
   // UI — loading
-  if (loading) {
+  if (notFound) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center gap-3 p-8 text-center">
+          <h1 className="text-lg font-semibold">Profile not found</h1>
+          <p className="max-w-sm text-sm text-muted-foreground">
+            This profile link may be out of date, or the account no longer exists.
+          </p>
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/feed">Back to feed</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  if (loading || !profileId) {
     return <TabContentSkeleton tab="publicProfile" />
   }
 
@@ -361,7 +418,7 @@ const renderButtons = () => {
     <div className="core-vertical-grid w-full min-w-0">
 
       {/* ── PROFILE BANNER ─────────────────────────────────────────────── */}
-      <Card className={isCompanyProfile ? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50" : profile.user_type === "professional" ? "border-professional-200 bg-professional-50 dark:border-professional-800 dark:bg-professional-900/50" : "border-student-200 bg-student-100 dark:border-student-800 dark:bg-student-900/50"}>
+      <Card className={isCompanyProfile ? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50" : profile.user_type === "professional" ? "border-professional-200 bg-professional-50 dark:border-professional-800 dark:bg-professional-900/50" : "border-border bg-card"}>
         <CardContent className="py-6">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 flex-1 flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
@@ -376,7 +433,8 @@ const renderButtons = () => {
                 {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
               </div>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
+            {/* One column of equal-width actions (Connect, Message, Social Links, ...) */}
+            <div className="mx-auto grid w-full max-w-xs shrink-0 grid-cols-1 gap-2 sm:mx-0 sm:w-44 [&>button]:w-full">
               {!isOwner && renderButtons()}
               {(isProfessionalProfile || isCompanyProfile || Object.values(profile.social_links || {}).some(Boolean)) && (
                 <Dialog>

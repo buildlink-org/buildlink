@@ -120,7 +120,7 @@ const FeaturedProjectCard: React.FC<FeaturedProjectCardProps> = ({
 								type="button"
 								onClick={onMoveUp}
 								disabled={updating}
-								className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+								className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
 								aria-label={`Move ${item.name} up`}
 								title="Move up">
 								<ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -131,7 +131,7 @@ const FeaturedProjectCard: React.FC<FeaturedProjectCardProps> = ({
 								type="button"
 								onClick={onMoveDown}
 								disabled={updating}
-								className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+								className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
 								aria-label={`Move ${item.name} down`}
 								title="Move down">
 								<ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />

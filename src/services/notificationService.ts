@@ -178,8 +178,10 @@ export function parseNotificationLink(link?: string | null): NotificationTarget 
 	try {
 		const url = new URL(link, "https://buildlink.local")
 		const inbox = url.searchParams.get("inbox")
+		// Older notifications (e.g. shares) link to /post/<id>
+		const postPath = url.pathname.match(/^\/post\/([^/]+)\/?$/)
 		return {
-			postId: url.searchParams.get("post") ?? undefined,
+			postId: url.searchParams.get("post") ?? (postPath ? decodeURIComponent(postPath[1]) : undefined),
 			inboxTab: inbox === "submissions" || inbox === "interests" ? inbox : undefined,
 			applicationId: url.searchParams.get("application") ?? undefined,
 		}
@@ -193,6 +195,69 @@ export function withNotificationTarget<T extends { post_id?: string; link?: stri
 	if (notification.post_id) return notification
 	const { postId } = parseNotificationLink(notification.link)
 	return postId ? { ...notification, post_id: postId } : notification
+}
+
+export type NotificationDestination =
+	| { kind: "post"; postId: string; openComments: boolean }
+	| { kind: "inbox"; tab: "submissions" | "interests"; applicationId?: string }
+	| { kind: "conversation"; userId: string }
+	| { kind: "profile"; userId: string }
+	| { kind: "path"; path: string }
+	| { kind: "none" }
+
+const POST_TYPES = new Set(["like", "comment", "mention", "post", "share", "post_share", "repost"])
+const PERSON_TYPES = new Set([
+	"follow",
+	"connection",
+	"connection_request",
+	"connection_accepted",
+	"mentorship",
+	"mentorship_request",
+	"mentorship_accepted",
+	"rating",
+])
+/** In-app pages a notification link may point straight at */
+const KNOWN_PATHS = [/^\/feed(\/|\?|$)/, /^\/resource-hub(\/|\?|$)/, /^\/create-post(\/|\?|$)/, /^\/profile(\/|\?|$)/, /^\/search(\/|\?|$)/, /^\/post\//]
+
+/**
+ * Where selecting a notification should take the user: the post that was
+ * liked / commented on / shared, the conversation, the person who connected,
+ * or the opportunity inbox.
+ */
+export function getNotificationDestination(n: {
+	type?: string | null
+	link?: string | null
+	post_id?: string
+	from_user_id?: string | null
+	from_user?: { id?: string } | null
+	[key: string]: any
+}): NotificationDestination {
+	const type = (n.type || "").toLowerCase()
+	const target = parseNotificationLink(n.link)
+	const postId = n.post_id || target.postId || n.entity_id || n.target_id || n.data?.post_id || n.data?.entity_id
+	const senderId = n.from_user_id || n.from_user?.id || undefined
+
+	if (type === "application" || type === "application_update") {
+		return { kind: "inbox", tab: target.inboxTab ?? (type === "application" ? "submissions" : "interests"), applicationId: target.applicationId }
+	}
+	if (type === "message") {
+		return senderId ? { kind: "conversation", userId: senderId } : { kind: "none" }
+	}
+	if (POST_TYPES.has(type)) {
+		if (postId) return { kind: "post", postId, openComments: type === "comment" || type === "mention" }
+		return senderId ? { kind: "profile", userId: senderId } : { kind: "none" }
+	}
+	if (PERSON_TYPES.has(type)) {
+		return senderId ? { kind: "profile", userId: senderId } : { kind: "none" }
+	}
+	if (type === "job" || type === "training") {
+		return { kind: "path", path: "/resource-hub" }
+	}
+
+	if (postId) return { kind: "post", postId, openComments: false }
+	if (n.link && KNOWN_PATHS.some((re) => re.test(n.link!))) return { kind: "path", path: n.link }
+	if (senderId) return { kind: "profile", userId: senderId }
+	return { kind: "none" }
 }
 
 export function getNotificationCategory(notification: { category?: string | null; type?: string | null }): string {

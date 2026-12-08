@@ -9,9 +9,11 @@ import AccountTypeBadge from "@/components/AccountTypeBadge"
 import ConnectButton from "@/components/ConnectButton"
 import { useAuth } from "@/contexts/AuthContext"
 import { Link } from "react-router-dom"
+import { profilePath } from "@/lib/profileUrl"
 
 interface ProfileRow {
 	id: string
+	slug?: string | null
 	full_name: string | null
 	avatar: string | null
 	title: string | null
@@ -63,7 +65,7 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 
 			const { data, error: queryError } = await supabase
 				.from("profiles")
-				.select("id, full_name, avatar, title, profession, user_type")
+				.select("id, slug, full_name, avatar, title, profession, user_type")
 				.in("user_type", ["student", "graduate", "professional", "company"])
 				.or("profile_visibility.eq.public,profile_visibility.is.null")
 				.not("full_name", "is", null)
@@ -164,7 +166,7 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 
 	const renderDetails = (s: SuggestionRow) => (
 		<div className="min-w-0 flex-1">
-			<Link to={`/profile/${s.profile.id}`} className="block truncate text-sm font-medium text-foreground hover:text-primary">
+			<Link to={profilePath(s.profile)} className="block truncate text-sm font-medium text-foreground hover:text-primary">
 				{s.profile.full_name}
 			</Link>
 			<AccountTypeBadge userType={s.profile.user_type || "student"} className="mt-1 max-w-full text-[10px]" />
