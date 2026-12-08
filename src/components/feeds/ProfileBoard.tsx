@@ -81,8 +81,8 @@ const ProfileRail = ({
 					) : (
 						<EmptyState
 							icon={<Users className="h-5 w-5" />}
-							title="No connections yet"
-							description="Connect with professionals in the built environment to grow your network."
+							title={profile.user_type === "company" ? "No profiles followed yet" : "No connections yet"}
+							description={profile.user_type === "company" ? "Follow companies and professionals in the built environment to stay up to date." : "Connect with professionals in the built environment to grow your network."}
 						/>
 					)}
 				</CardContent>
@@ -235,7 +235,7 @@ const ProfileBoard = () => {
 				</Card>
 			</div>
 
-			<div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+			<div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
 				<div className="min-w-0 space-y-4 sm:space-y-6">
 					<AboutActivitySection
 						profile={profile}

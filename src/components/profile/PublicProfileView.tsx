@@ -368,7 +368,7 @@ const renderButtons = () => {
       <Card className={isCompanyProfile ? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50" : profile.user_type === "professional" ? "border-professional-200 bg-professional-50 dark:border-professional-800 dark:bg-professional-900/50" : "border-student-200 bg-student-100 dark:border-student-800 dark:bg-student-900/50"}>
         <CardContent className="py-6">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
+            <div className="flex min-w-0 flex-1 flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
               <Avatar className="h-20 w-20 sm:h-24 sm:w-24">
                 <AvatarImage src={profile.avatar || undefined} />
                 <AvatarFallback>{displayName?.[0]?.toUpperCase()}</AvatarFallback>
@@ -395,7 +395,7 @@ const renderButtons = () => {
           </div>
         </CardContent>
       </Card>
-      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="min-w-0 space-y-4">
           <AboutActivitySection
             publicProfile
