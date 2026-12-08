@@ -61,6 +61,7 @@ vi.mock("@/lib/profileUrl", () => ({
 	isProfileId: () => true,
 	resolveProfileParam: async (param: string) => param,
 	getProfileSlug: profileUrlMocks.getProfileSlug,
+	profilePath: (p: { id: string; slug?: string | null }) => `/profile/${p.slug || p.id}`,
 }))
 
 vi.mock("@/components/profile/SuggestedConnections", () => ({

@@ -21,6 +21,7 @@ import { Link } from "react-router-dom"
 import AboutActivitySection from "../profile-sections/details/AboutActivitySection"
 import CompanyProfileSections from "@/components/profile/CompanyProfileSections"
 import FeedLayout from "@/components/FeedLayout"
+import { profilePath } from "@/lib/profileUrl"
 import { TabContentSkeleton } from "@/components/skeletons/PageSkeletons"
 
 // ---------------------------------------------------------------------------
@@ -29,6 +30,7 @@ import { TabContentSkeleton } from "@/components/skeletons/PageSkeletons"
 
 interface ConnectionProfileRow {
 	id: string
+	slug?: string | null
 	full_name: string | null
 	avatar: string | null
 }
@@ -66,7 +68,7 @@ const ProfileRail = ({
 								return (
 									<Link
 										key={conn.id}
-										to={`/profile/${conn.id}`}
+										to={profilePath(conn)}
 										aria-label={`View ${name}'s profile`}
 										title={name}
 										className="group flex flex-col items-center gap-1.5 rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -133,7 +135,7 @@ const ProfileBoard = () => {
 
 			const { data: profiles } = await supabase
 				.from("profiles")
-				.select("id, full_name, avatar")
+				.select("id, slug, full_name, avatar")
 				.in("id", otherIds)
 
 			setConnections(profiles || [])

@@ -7,6 +7,10 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export const isProfileId = (value: string) => UUID_RE.test(value)
 
+/** `/profile/<slug>` when the profile has one, otherwise `/profile/<id>` */
+export const profilePath = (profile: { id: string; slug?: string | null }) =>
+	`/profile/${encodeURIComponent(profile.slug || profile.id)}`
+
 /**
  * Turn the `/profile/:param` segment into a profile id. Accepts the readable
  * slug (`jane-wanjiku`) or, for older links, the id itself.
