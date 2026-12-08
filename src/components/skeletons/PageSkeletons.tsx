@@ -33,18 +33,21 @@ const CardShell = ({ className, children }: { className?: string; children: Reac
 /** Mirrors TopBar: logo + name, search field (sm+), action icons and avatar. */
 export const TopBarSkeleton = () => (
 	<header className="fixed top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-		<div className="mx-auto flex h-12 max-w-7xl items-center justify-between px-2 sm:px-4 md:px-8">
-			<div className="flex shrink-0 items-center gap-2">
+		{/* Same grid as TopBar so nothing shifts when the real header appears */}
+		<div className="mx-auto flex h-12 w-full max-w-screen-2xl items-center gap-x-4 px-2 sm:px-4 md:grid md:grid-cols-12">
+			<div className="flex shrink-0 items-center gap-2 md:col-span-3">
 				<Bone className="h-6 w-6 rounded-md" />
 				<Bone className="hidden h-5 w-24 min-[360px]:block" />
 			</div>
-			<div className="mx-2 hidden max-w-[38.5rem] flex-1 sm:block lg:mx-4">
-				<Bone className="h-9 w-full rounded-full" />
-			</div>
-			<div className="flex shrink-0 items-center gap-2">
-				<Bone className="h-8 w-8 rounded-md" />
-				<Bone className="h-8 w-8 rounded-md" />
-				<Bone className="h-8 w-8 rounded-full" />
+			<div className="flex min-w-0 flex-1 items-center justify-end gap-4 md:col-span-9 lg:grid lg:grid-cols-12">
+				<div className="hidden min-w-0 flex-1 sm:block lg:col-span-8">
+					<Bone className="h-9 w-full rounded-full" />
+				</div>
+				<div className="flex shrink-0 items-center justify-end gap-2 lg:col-span-4">
+					<Bone className="h-8 w-8 rounded-md" />
+					<Bone className="h-8 w-8 rounded-md" />
+					<Bone className="h-8 w-8 rounded-full" />
+				</div>
 			</div>
 		</div>
 	</header>
