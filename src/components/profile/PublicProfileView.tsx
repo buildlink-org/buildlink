@@ -376,7 +376,8 @@ const renderButtons = () => {
                 {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
               </div>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
+            {/* One column of equal-width actions (Connect, Message, Social Links, ...) */}
+            <div className="mx-auto grid w-full max-w-xs shrink-0 grid-cols-1 gap-2 sm:mx-0 sm:w-44 [&>button]:w-full">
               {!isOwner && renderButtons()}
               {(isProfessionalProfile || isCompanyProfile || Object.values(profile.social_links || {}).some(Boolean)) && (
                 <Dialog>
