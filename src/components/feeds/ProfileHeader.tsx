@@ -53,7 +53,7 @@ const ProfileHeader = ({ profile, uploading, handleAvatarChange, handleAvatarRem
 				titleColor: "text-black dark:text-foreground",
 				descColor: "text-black/80 dark:text-muted-foreground",
 				iconEmoji: "",
-				message: "Relevance & Visibility has never been easier until now!",
+				message: "Relevance & visibility has never been easier until now!",
 			}
 		}
 

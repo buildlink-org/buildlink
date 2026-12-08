@@ -35,7 +35,7 @@ const ProfileSkillsSection = ({ profile, handleProfileUpdate, canEdit = false }:
 	)
 
 	return (
-		<Card className="border border-border shadow-sm overflow-hidden transition-all hover:shadow-md">
+		<Card className={`border shadow-sm overflow-hidden transition-all hover:shadow-md ${userType === "company" ? "border-company-200 bg-company-50 dark:border-company-800 dark:bg-company-900/50" : "border-border"}`}>
 			<CardContent className="px-3 py-3">
 				<div className="mb-2 flex items-center justify-between">
 					<div className="flex items-center gap-2">
