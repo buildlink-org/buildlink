@@ -1,5 +1,4 @@
 import React from "react";
-import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, AlertCircle } from "lucide-react";
 
@@ -38,38 +37,43 @@ const ProfileCompletionIndicator: React.FC<ProfileCompletionIndicatorProps> = ({
     if (score >= 80) return "bg-emerald-500";
     if (score >= 60) return "bg-sky-500";
     if (score >= 40) return "bg-amber-500";
-    return "bg-secondary";
+    return "bg-primary";
   };
 
   const status = getCompletionStatus(score);
   const Icon = status.icon;
 
+  // Laid out like the neighbouring stat cards (label, big number) and allowed to
+  // wrap, so it stays legible in a narrow one-third-width card
   return (
-    <div className="space-y-2.5">
-      <div className="w-full text-sm">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground font-medium">Profile Completion</span>
-            <Badge variant={status.variant} className="text-xs">
-              <Icon className="h-3 w-3 mr-1" />
-              {status.label}
-            </Badge>
-          </div>
-          <span className="text-lg font-bold text-foreground">{score}%</span>
-        </div>
+    <div className="min-w-0 space-y-2">
+      <p className="text-xs text-muted-foreground sm:text-sm">Profile Completion</p>
+
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="text-xl font-bold leading-none text-foreground sm:text-2xl">{score}%</span>
+        <Badge variant={status.variant} className="whitespace-nowrap text-xs">
+          <Icon className="mr-1 h-3 w-3 shrink-0" aria-hidden="true" />
+          {status.label}
+        </Badge>
       </div>
 
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted">
+      <div
+        className="relative h-2 w-full overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-label="Profile completion"
+        aria-valuenow={score}
+        aria-valuemin={0}
+        aria-valuemax={100}>
         <div
-          className={`absolute top-0 left-0 h-full rounded-full transition-all duration-500 ${getColorClass(score)}`}
-          style={{ width: `${score}%` }}
+          className={`absolute left-0 top-0 h-full rounded-full transition-all duration-500 ${getColorClass(score)}`}
+          style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
         />
       </div>
 
       {showDetails && score < 100 && (
-        <div className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Add more information to improve your profile visibility and connections.
-        </div>
+        </p>
       )}
     </div>
   );
