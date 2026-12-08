@@ -18,7 +18,8 @@ const AboutSection = ({ profile, handleProfileUpdate, noCard = false, publicProf
 	const renderAboutContent = () => {
 		if (!profile.bio) {
 			return (
-				<div className="space-y-2 text-muted-foreground">
+				// Centred like the Activity tab's empty state; a written bio stays left-aligned
+				<div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center text-muted-foreground">
 					<p className="italic">No professional bio available yet.</p>
 					{!["professional", "company"].includes(profile.user_type?.toLowerCase() || "") && (
 						<p>Share your course, your interests, and what you&apos;re working towards.</p>
@@ -65,7 +66,7 @@ const AboutSection = ({ profile, handleProfileUpdate, noCard = false, publicProf
 					</AboutEditDialog>
 				)}
 			</div>
-			<div className="prose prose-gray max-w-none flex-1">{renderAboutContent()}</div>
+			<div className="prose prose-gray flex max-w-none flex-1 flex-col">{renderAboutContent()}</div>
 		</div>
 	)
 
