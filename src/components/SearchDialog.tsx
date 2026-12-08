@@ -266,7 +266,7 @@ const SearchDialog = ({ children }: SearchDialogProps) => {
 									{profiles.map((profile) => (
 										<div
 											key={profile.id}
-											className="flex items-center space-x-3 p-3 rounded-lg hover:bg-accent cursor-pointer transition-colors"
+											className="flex items-center space-x-3 p-3 rounded-lg hover:bg-muted hover:text-foreground cursor-pointer transition-colors"
 											onClick={() => handleProfileClick(profile.id)}>
 											<Avatar className="h-12 w-12">
 												<AvatarImage src={profile.avatar || undefined} />

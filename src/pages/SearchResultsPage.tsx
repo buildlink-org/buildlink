@@ -66,7 +66,7 @@ export default function SearchResultsPage() {
 						{profiles.map((p) => (
 							<div
 								key={p.id}
-								className="group flex cursor-pointer items-center gap-3 rounded-lg border border-accent/20 p-3 hover:bg-accent/80"
+								className="group flex cursor-pointer items-center gap-3 rounded-lg border border-accent/20 p-3 hover:bg-muted"
 								onClick={() => navigate(`/profile/${p.id}`)}>
 								<Avatar className="h-12 w-12">
 									<AvatarImage src={p.avatar || undefined} />

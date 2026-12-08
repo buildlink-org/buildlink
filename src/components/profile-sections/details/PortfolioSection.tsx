@@ -485,7 +485,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 										type="button"
 										aria-pressed={activeIndex === index}
 										onClick={() => setActiveIndex(index)}
-										className={`shrink-0 rounded-full border px-3 py-1 text-xs ${activeIndex === index ? "border-company-300 bg-company-100 font-medium text-company-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100" : "border-border bg-background text-muted-foreground hover:bg-accent"}`}>
+										className={`shrink-0 rounded-full border px-3 py-1 text-xs ${activeIndex === index ? "border-company-300 bg-company-100 font-medium text-company-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100" : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
 										{item.projectType || item.name}
 									</button>
 								))}

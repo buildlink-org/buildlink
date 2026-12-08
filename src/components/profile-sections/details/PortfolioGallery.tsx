@@ -385,7 +385,7 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 		if (item.type === "pdf" || item.type === "link") {
 			return (
 				<div
-					className="cursor-pointer rounded-xl border-2 border-border bg-card p-6 transition-colors hover:bg-accent"
+					className="cursor-pointer rounded-xl border-2 border-border bg-card p-6 transition-colors hover:bg-muted hover:text-foreground"
 					onClick={() => handleItemClick(item, index)}>
 					<div className="flex flex-col items-center space-y-4 text-center">
 						<div className="flex h-16 w-16 items-center justify-center rounded-lg bg-muted">

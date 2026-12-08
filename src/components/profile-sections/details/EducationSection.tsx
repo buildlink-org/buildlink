@@ -124,7 +124,7 @@ const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = 
 												className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors ${
 													selectedEducation === index
 														? "border-professional-300 bg-professional-100 font-medium text-professional-900 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-100"
-														: "border-border bg-background text-muted-foreground hover:bg-accent"
+														: "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
 												}`}>
 												{educationDate(edu) || edu.degree || edu.institution || `Entry ${index + 1}`}
 											</button>

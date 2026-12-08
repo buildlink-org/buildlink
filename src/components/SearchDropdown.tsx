@@ -256,7 +256,7 @@ export default function SearchDropdown() {
 											{skills.map((skill, i) => (
 												<button
 													key={i}
-													className="w-full px-4 py-3 text-left hover:bg-accent"
+													className="w-full px-4 py-3 text-left hover:bg-muted hover:text-foreground"
 													onClick={() => setOpen(false)}>
 													{skill.name || skill}
 												</button>
@@ -268,7 +268,7 @@ export default function SearchDropdown() {
 											{opportunity.map((opp, i) => (
 												<button
 													key={i}
-													className="w-full px-4 py-3 text-left hover:bg-accent"
+													className="w-full px-4 py-3 text-left hover:bg-muted hover:text-foreground"
 													onClick={() => setOpen(false)}>
 													{opp.title || "Untitled opportunity"}
 												</button>

@@ -304,7 +304,7 @@ const EnhancedNotificationCenter: React.FC = () => {
 									return (
 										<div
 											key={notification.id}
-											className={`p-4 rounded-lg border cursor-pointer transition-colors hover:bg-accent/50 ${
+											className={`p-4 rounded-lg border cursor-pointer transition-colors hover:bg-muted ${
 												notification.read ? "bg-background border-border" : "bg-accent/30 border-accent-foreground/20 font-medium"
 											}`}
 											onClick={() => handleNotificationClick(notification)}

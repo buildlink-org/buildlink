@@ -122,7 +122,7 @@ export default function AdminAnalyticsPage() {
 										{stats?.profiles.map((profile: UserProfile) => (
 											<div
 												key={profile.id}
-												className="flex flex-col justify-between rounded-lg border p-3 transition-colors hover:bg-accent/50 sm:flex-row sm:items-center">
+												className="flex flex-col justify-between rounded-lg border p-3 transition-colors hover:bg-muted sm:flex-row sm:items-center">
 												<div className="space-y-1">
 													<p className="font-medium">{profile.full_name}</p>
 													<p className="text-sm text-muted-foreground">
@@ -150,7 +150,7 @@ export default function AdminAnalyticsPage() {
 										{stats?.companies.map((company: string, idx: number) => (
 											<div
 												key={idx}
-												className="rounded-lg border p-3 transition-colors hover:bg-accent/50">
+												className="rounded-lg border p-3 transition-colors hover:bg-muted">
 												<p className="font-medium">{company}</p>
 											</div>
 										))}

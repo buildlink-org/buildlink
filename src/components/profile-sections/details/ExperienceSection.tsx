@@ -123,7 +123,7 @@ const ExperienceSection = ({ profile, handleProfileUpdate, maxVisible, canEdit =
 												className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors ${
 													selectedExperience === index
 														? "border-professional-300 bg-professional-100 font-medium text-professional-900 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-100"
-														: "border-border bg-background text-muted-foreground hover:bg-accent"
+														: "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
 												}`}>
 												{experienceDate(exp) || exp.title || exp.company || `Entry ${index + 1}`}
 											</button>
