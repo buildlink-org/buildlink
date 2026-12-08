@@ -212,7 +212,7 @@ describe("student profile UI", () => {
 		const actionGrid = editButton.parentElement
 
 		expect(actionGrid).toBe(socialLinksButton.parentElement)
-		expect(actionGrid).toHaveClass("grid-cols-[2.5rem_10rem]")
+		expect(actionGrid).toHaveClass("grid-cols-[2.75rem_12rem]")
 		expect(socialLinksButton).toHaveClass("w-full")
 	})
 
@@ -509,6 +509,26 @@ describe("professional profile design", () => {
 		expect(screen.queryByRole("button", { name: "Arrange" })).not.toBeInTheDocument()
 	})
 
+	it("renders company Featured items as one switchable card", async () => {
+		const user = userEvent.setup()
+		render(<PortfolioSection profile={{
+			...companyProfile,
+			portfolio: [
+				{ id: "featured-1", name: "Item One", type: "link", projectType: "Architecture", description: "First scope" },
+				{ id: "featured-2", name: "Item Two", type: "pdf", projectType: "Engineering", description: "Second scope" },
+			],
+		}} canEdit />)
+
+		expect(screen.getByRole("heading", { name: "Item One" })).toBeInTheDocument()
+		expect(screen.queryByRole("heading", { name: "Item Two" })).not.toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "Engineering" }))
+		expect(screen.getByRole("heading", { name: "Item Two" })).toBeInTheDocument()
+		expect(screen.queryByRole("heading", { name: "Item One" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "Previous project" })).not.toBeInTheDocument()
+		expect(screen.queryByRole("button", { name: "Next project" })).not.toBeInTheDocument()
+	})
+
 	it("uses company Featured item language and hides professional project metadata", async () => {
 		const user = userEvent.setup()
 		render(<PortfolioSection profile={{ ...companyProfile, portfolio: [] }} canEdit />)
@@ -519,6 +539,7 @@ describe("professional profile design", () => {
 		expect(screen.getByRole("heading", { name: "Add a Featured Item" })).toBeInTheDocument()
 		expect(screen.getByLabelText("Item title")).toHaveAttribute("maxLength", "200")
 		expect(screen.getByLabelText("Featured item description")).toHaveAttribute("maxLength", "200")
+		expect(screen.getByLabelText("Featured item type or field")).toBeInTheDocument()
 		expect(screen.queryByLabelText("Project discipline")).not.toBeInTheDocument()
 		expect(screen.queryByPlaceholderText("Your role — e.g. Project Coordinator")).not.toBeInTheDocument()
 		expect(screen.getByRole("button", { name: "Add Item" })).toBeEnabled()
@@ -586,6 +607,35 @@ describe("professional profile design", () => {
 		const user = userEvent.setup()
 		await user.click(screen.getByRole("tab", { name: "Activity" }))
 		expect(screen.getByText("This company hasn’t shared posts yet")).toBeInTheDocument()
+	})
+
+	it("shows public company products and milestones as switchable cards", async () => {
+		const user = userEvent.setup()
+		render(<CompanyProfileSections
+			profile={{
+				...companyProfile,
+				products: [
+					{ name: "Service One", type: "Architecture", description: "First scope" },
+					{ name: "Service Two", type: "Engineering", description: "Second scope" },
+				],
+				milestones: [
+					{ title: "Milestone One", year: "2025", description: "First milestone" },
+					{ title: "Milestone Two", year: "2026", description: "Second milestone" },
+				],
+			}}
+		/>)
+
+		expect(screen.getByText("Service One")).toBeInTheDocument()
+		expect(screen.queryByText("Service Two")).not.toBeInTheDocument()
+		await user.click(screen.getByRole("button", { name: "Engineering" }))
+		expect(screen.getByText("Service Two")).toBeInTheDocument()
+		expect(screen.queryByText("Service One")).not.toBeInTheDocument()
+
+		expect(screen.getByText("Milestone Two")).toBeInTheDocument()
+		expect(screen.queryByText("Milestone One")).not.toBeInTheDocument()
+		await user.click(screen.getByRole("button", { name: "2025" }))
+		expect(screen.getByText("Milestone One")).toBeInTheDocument()
+		expect(screen.queryByText("Milestone Two")).not.toBeInTheDocument()
 	})
 
 	it("limits company products, milestones, and locations to five and renders locations as colored tags", () => {

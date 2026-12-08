@@ -49,7 +49,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 	const userType = profile.user_type?.toLowerCase() || "student"
 	const isProfessional = userType === "professional"
 	const isCompany = userType === "company"
-	const showsAllItems = isProfessional || isCompany
+	const showsAllItems = isProfessional
 	const portfolioHeading = userType === "student"
 		? canEdit
 			? `Portfolio (${portfolioList.length}/3 items uploaded)`
@@ -192,6 +192,9 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 				position: "center" as const,
 			}))
 		}
+		if (isCompany) {
+			return [{ item: portfolioList[activeIndex], index: activeIndex, position: "center" as const }]
+		}
 		if (portfolioList.length === 1) {
 			return [{ item: portfolioList[0], index: 0, position: "center" as const }]
 		}
@@ -240,7 +243,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 									<Plus className="h-3.5 w-3.5" />
 									<span>{isCompany ? "Add Item" : "Add Project"}</span>
 								</Button>
-								{portfolioList.length > 1 && !showsAllItems && (
+								{portfolioList.length > 1 && !showsAllItems && !isCompany && (
 									<Button
 										variant={arrangeMode ? "default" : "ghost"}
 										size="sm"
@@ -292,7 +295,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 				) : (
 					<div className="relative group/carousel flex flex-col space-y-3">
 						{/* Left Navigation Chevron Button (Overlays Image) */}
-						{portfolioList.length > 1 && !showsAllItems && (
+						{portfolioList.length > 1 && !showsAllItems && !isCompany && (
 							<Button
 								variant="ghost"
 								size="icon"
@@ -305,7 +308,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 						)}
 
 						{/* Right Navigation Chevron Button (Overlays Image) */}
-						{portfolioList.length > 1 && !showsAllItems && (
+						{portfolioList.length > 1 && !showsAllItems && !isCompany && (
 							<Button
 								variant="ghost"
 								size="icon"
@@ -319,7 +322,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 
 						{/* Side-by-Side Horizontal Carousel */}
 						<div
-							className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 items-stretch w-full py-1 select-none"
+							className={`gap-4 items-stretch w-full py-1 select-none ${isCompany ? "grid grid-cols-1" : "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3"}`}
 							onTouchStart={handleTouchStart}
 							onTouchEnd={handleTouchEnd}
 							onMouseDown={handleTouchStart}
@@ -474,8 +477,23 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 							})}
 						</div>
 
+						{isCompany && portfolioList.length > 1 && (
+							<div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Select featured item">
+								{portfolioList.map((item, index) => (
+									<button
+										key={item.id}
+										type="button"
+										aria-pressed={activeIndex === index}
+										onClick={() => setActiveIndex(index)}
+										className={`shrink-0 rounded-full border px-3 py-1 text-xs ${activeIndex === index ? "border-company-300 bg-company-100 font-medium text-company-900 dark:border-green-800 dark:bg-green-950 dark:text-green-100" : "border-border bg-background text-muted-foreground hover:bg-accent"}`}>
+										{item.projectType || item.name}
+									</button>
+								))}
+							</div>
+						)}
+
 						{/* Dot & Counter Pagination */}
-						{portfolioList.length > 1 && !showsAllItems && (
+						{portfolioList.length > 1 && !showsAllItems && !isCompany && (
 							<div className="flex items-center justify-center gap-3 pt-2">
 								<div className="flex items-center gap-1.5">
 									{portfolioList.map((_, idx) => (

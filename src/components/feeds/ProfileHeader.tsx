@@ -53,7 +53,7 @@ const ProfileHeader = ({ profile, uploading, handleAvatarChange, handleAvatarRem
 				titleColor: "text-black dark:text-foreground",
 				descColor: "text-black/80 dark:text-muted-foreground",
 				iconEmoji: "",
-				message: "Relevance & Visibility has never been easier until now!",
+				message: "Relevance & visibility has never been easier until now!",
 			}
 		}
 
@@ -88,7 +88,7 @@ const ProfileHeader = ({ profile, uploading, handleAvatarChange, handleAvatarRem
 			<CardContent className="!mt-1 border-b border-border px-0 py-4">
 				<div className="flex flex-col space-y-4 lg:flex-row lg:items-start lg:justify-between lg:space-y-0">
 					{/* Info and Avatar */}
-					<div className="flex gap-4 space-y-4 sm:flex-row sm:items-start sm:space-x-4 sm:space-y-0 lg:space-x-6">
+					<div className="flex min-w-0 flex-1 gap-4 space-y-4 sm:flex-row sm:items-start sm:space-x-4 sm:space-y-0 lg:space-x-6">
 						<div className="relative">
 							<AvatarUploader
 								avatarUrl={profile.avatar || ""}
@@ -118,7 +118,7 @@ const ProfileHeader = ({ profile, uploading, handleAvatarChange, handleAvatarRem
 					</div>
 					{/* Action Buttons */}
 					<div className="flex w-full flex-row justify-end lg:w-auto">
-						<div className="grid grid-cols-[2.5rem_10rem] items-center gap-x-2 gap-y-2">
+						<div className="grid grid-cols-[2.75rem_12rem] items-center gap-x-2 gap-y-2">
 							<ProfileSettingsDialog>
 								<Button
 									variant="outline"

@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import ProfileCompletionIndicator from "@/components/profile/ProfileCompletionIndicator"
 import SectionHeader from "@/components/profile/SectionHeader"
 import EmptyState from "@/components/profile/EmptyState"
-import { BookOpen, Users } from "lucide-react"
+import { BriefcaseBusiness, Users } from "lucide-react"
 import { CompanyProfile, UserProfile } from "@/types"
 import { connectionsService } from "@/services/connectionsService"
 import { useToast } from "@/hooks/use-toast"
@@ -91,8 +91,8 @@ const ProfileRail = ({
 					) : (
 						<EmptyState
 							icon={<Users className="h-5 w-5" />}
-							title="No connections yet"
-							description="Connect with professionals in the built environment to grow your network."
+							title={profile.user_type === "company" ? "No profiles followed yet" : "No connections yet"}
+							description={profile.user_type === "company" ? "Follow companies and professionals in the built environment to stay up to date." : "Connect with professionals in the built environment to grow your network."}
 						/>
 					)}
 				</CardContent>
@@ -219,7 +219,7 @@ const ProfileBoard = () => {
 								<p className="text-2xl sm:text-4xl font-bold text-foreground">{isCompany ? (staffCountLoading ? "…" : staffCount ?? 0) : portfolio.length}</p>
 							</div>
 							<div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${summaryTone.bg}`}>
-								<BookOpen className={`h-5 w-5 sm:h-6 sm:w-6 ${summaryTone.text}`} aria-hidden="true" />
+								<BriefcaseBusiness className={`h-5 w-5 sm:h-6 sm:w-6 ${summaryTone.text}`} aria-hidden="true" />
 							</div>
 						</div>
 					</CardContent>

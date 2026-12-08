@@ -612,16 +612,29 @@ const PortfolioEditorDialog: React.FC<PortfolioEditorDialogProps> = ({
               </>
             )}
             {companyMode && (
-              <textarea
-                aria-label="Featured item description"
-                value={desc}
-                onChange={(e) => setDesc(e.target.value)}
-                placeholder="Describe this featured item"
-                rows={3}
-                maxLength={MAX_PORTFOLIO_DESCRIPTION_LENGTH}
-                className={`${inputClass} h-20 resize-y`}
-                disabled={uploading || disabled}
-              />
+              <>
+                <select
+                  value={projectType}
+                  onChange={(e) => setProjectType(e.target.value)}
+                  className={inputClass}
+                  disabled={uploading || disabled}
+                  aria-label="Featured item type or field">
+                  <option value="">Type / Field</option>
+                  {PROJECT_TYPES.map((type) => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
+                </select>
+                <textarea
+                  aria-label="Featured item description"
+                  value={desc}
+                  onChange={(e) => setDesc(e.target.value)}
+                  placeholder="Describe this featured item"
+                  rows={3}
+                  maxLength={MAX_PORTFOLIO_DESCRIPTION_LENGTH}
+                  className={`${inputClass} h-20 resize-y`}
+                  disabled={uploading || disabled}
+                />
+              </>
             )}
           </div>
         )}

@@ -6,6 +6,7 @@ import { Trash, FileText, Edit, Check, X, Image as ImageIcon, GripVertical, Arro
 import { PortfolioItem } from "@/types"
 import MediaPreview from "@/components/ui/media-preview"
 import { supabase } from "@/integrations/supabase/client"
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"
 
 // PDF Canvas Page Carousel Viewer
 const PdfCanvasViewer = ({ url, title }: { url: string; title: string }) => {
@@ -22,21 +23,8 @@ const PdfCanvasViewer = ({ url, title }: { url: string; title: string }) => {
 
 		const loadPdf = async () => {
 			try {
-				if (!(window as any).pdfjsLib) {
-					await new Promise((resolve, reject) => {
-						const script = document.createElement("script")
-						script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
-						script.onload = () => {
-							;(window as any).pdfjsLib.GlobalWorkerOptions.workerSrc =
-								"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
-							resolve(true)
-						}
-						script.onerror = reject
-						document.head.appendChild(script)
-					})
-				}
-
-				const pdfjsLib = (window as any).pdfjsLib
+				const pdfjsLib = await import("pdfjs-dist")
+				pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl
 				const pdf = await pdfjsLib.getDocument(url).promise
 				if (!isMounted) return
 				setNumPages(pdf.numPages)
@@ -201,7 +189,12 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 
 	const [viewerOpen, setViewerOpen] = useState(false)
 	const [viewerIndex, setViewerIndex] = useState(0)
+	const [mediaIndex, setMediaIndex] = useState(0)
+	const mediaTouchStart = useRef<number | null>(null)
 
+	useEffect(() => {
+		setMediaIndex(0)
+	}, [viewerIndex, viewerOpen])
 	// Auto-launch viewer when opened in directViewerMode
 	useEffect(() => {
 		if (open && directViewerMode) {
@@ -583,15 +576,40 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 										</Button>
 									</div>
 								) : currentViewerItem.mediaUrls && currentViewerItem.mediaUrls.length > 1 ? (
-									<div className="grid h-full min-h-0 w-full auto-rows-fr grid-cols-1 gap-2 overflow-y-auto p-2 sm:grid-cols-2 sm:p-3">
-										{currentViewerItem.mediaUrls.map((url, mediaIndex) => (
-											<img
-												key={`${url}-${mediaIndex}`}
-												src={url}
-												alt={`${currentViewerItem.name}, image ${mediaIndex + 1}`}
-												className="h-full min-h-0 w-full rounded-lg object-contain"
-											/>
-										))}
+									<div
+										className="relative flex h-full min-h-0 w-full items-center justify-center overflow-hidden"
+										onTouchStart={(event) => { mediaTouchStart.current = event.touches[0].clientX }}
+										onTouchEnd={(event) => {
+											if (mediaTouchStart.current === null) return
+											const difference = mediaTouchStart.current - event.changedTouches[0].clientX
+											if (Math.abs(difference) > 40) {
+												const direction = difference > 0 ? 1 : -1
+												setMediaIndex((current) => (current + direction + currentViewerItem.mediaUrls!.length) % currentViewerItem.mediaUrls!.length)
+											}
+											mediaTouchStart.current = null
+										}}
+									>
+										<img
+											key={currentViewerItem.mediaUrls[mediaIndex]}
+											src={currentViewerItem.mediaUrls[mediaIndex]}
+											alt={`${currentViewerItem.name}, image ${mediaIndex + 1}`}
+											className="h-full min-h-0 max-h-full w-full max-w-full rounded-lg object-contain transition-opacity duration-200"
+										/>
+										{currentViewerItem.mediaUrls.length > 1 && (
+											<>
+												<Button variant="ghost" size="icon" aria-label="Previous image" onClick={() => setMediaIndex((current) => (current - 1 + currentViewerItem.mediaUrls!.length) % currentViewerItem.mediaUrls!.length)} className="absolute left-3 h-9 w-9 rounded-full border border-white/20 bg-black/70 text-white hover:bg-black/90">
+													<ChevronLeft className="h-5 w-5" />
+												</Button>
+												<Button variant="ghost" size="icon" aria-label="Next image" onClick={() => setMediaIndex((current) => (current + 1) % currentViewerItem.mediaUrls!.length)} className="absolute right-3 h-9 w-9 rounded-full border border-white/20 bg-black/70 text-white hover:bg-black/90">
+													<ChevronRight className="h-5 w-5" />
+												</Button>
+												<div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/60 px-2.5 py-1.5">
+													{currentViewerItem.mediaUrls.map((url, index) => (
+														<button key={url} type="button" aria-label={`Go to image ${index + 1}`} aria-pressed={mediaIndex === index} onClick={() => setMediaIndex(index)} className={`h-1.5 rounded-full transition-all ${mediaIndex === index ? "w-5 bg-white" : "w-1.5 bg-white/45"}`} />
+													))}
+												</div>
+											</>
+										)}
 									</div>
 								) : (
 									<img
