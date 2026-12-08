@@ -207,7 +207,7 @@ export default function RecipientInput({
   return (
     <div
       ref={wrapperRef}
-      className="h-full w-full max-w-md space-y-4 overflow-y-auto rounded-xl bg-card p-4"
+      className="h-full w-full space-y-4 overflow-y-auto rounded-xl bg-card p-4"
     >
       <h2 className="text-center text-lg font-semibold">
         Create New Message
