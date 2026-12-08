@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Bell,
   Check,
@@ -24,12 +24,15 @@ import {
   NotificationService,
   groupNotifications,
   getNotificationCategory,
+  parseNotificationLink,
+  withNotificationTarget,
 } from "@/services/notificationService";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useMessagingStore } from "@/stores/messagingStore";
 import { useCommentsStore } from "@/stores/commentsStore";
+import { useQueryClient } from "@tanstack/react-query";
 
 const notificationCategories = [
   { id: "all", label: "All", icon: Bell },
@@ -43,14 +46,20 @@ const EnhancedNotificationsDropdown = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
+  // The popup only lists unread notifications; reading one clears it from the list.
   const [notifications, setNotifications] = useState<any[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const unreadCount = notifications.length;
+  // IDs cleared in this session, so a poll that started before the update landed can't bring them back
+  const dismissedIds = useRef(new Set<string>());
   const [loading, setLoading] = useState(false);
   const [activeCategory, setActiveCategory] = useState("all");
   const [isOpen, setIsOpen] = useState(false);
 
   const openConversation = useMessagingStore((state) => state.openConversation);
+  const openInbox = useMessagingStore((state) => state.openInbox);
+  const hasLoaded = useRef(false);
   const openComments = useCommentsStore.getState().openComments;
 
   const typeIcons: Record<string, JSX.Element> = {
@@ -60,6 +69,8 @@ const EnhancedNotificationsDropdown = () => {
     mention: <MessageSquare className="h-5 w-5 text-primary" />,
     connection: <UserPlus className="h-5 w-5 text-primary" />,
     job: <Briefcase className="h-5 w-5 text-primary" />,
+    application: <Briefcase className="h-5 w-5 text-primary" />,
+    application_update: <Briefcase className="h-5 w-5 text-primary" />,
     training: <BookOpen className="h-5 w-5 text-primary" />,
   };
 
@@ -67,18 +78,21 @@ const EnhancedNotificationsDropdown = () => {
     if (!user) return;
 
     try {
-      setLoading(true);
+      // Only the first load shows the spinner; background polls refresh silently
+      if (!hasLoaded.current) setLoading(true);
       const { data, error } =
-        await NotificationService.getNotificationsPaginated(user.id, 20, 0);
+        await NotificationService.getNotificationsPaginated(user.id, 20, 0, { unreadOnly: true });
       if (error) return;
 
-      const normalized = (data || []).map((n) => ({
-        ...n,
-        category: getNotificationCategory(n),
-      }));
+      const normalized = (data || [])
+        .filter((n) => !n.read && !dismissedIds.current.has(n.id))
+        .map((n) => ({
+          ...withNotificationTarget(n),
+          category: getNotificationCategory(n),
+        }));
 
       setNotifications(normalized);
-      setUnreadCount(normalized.filter((n) => !n.read).length);
+      hasLoaded.current = true;
     } finally {
       setLoading(false);
     }
@@ -107,20 +121,33 @@ const EnhancedNotificationsDropdown = () => {
         },
         async (payload) => {
           const rawNotification = payload.new as any;
+
+          // Keep opportunity cards and inbox panels in step with the other party's changes
+          if (rawNotification.type === "application" || rawNotification.type === "application_update") {
+            queryClient.invalidateQueries({ queryKey: ["opportunity-applications"] });
+          }
           const hydrated = await NotificationService.hydrateNotification(rawNotification);
 
-          setNotifications((prev) => [hydrated, ...prev]);
-          if (!hydrated.read) {
-            setUnreadCount((prev) => prev + 1);
+          if (!hydrated.read && !dismissedIds.current.has(hydrated.id)) {
+            // A poll may already have picked it up
+            setNotifications((prev) =>
+              prev.some((n) => n.id === hydrated.id) ? prev : [hydrated, ...prev],
+            );
           }
+
+          const sender = hydrated.from_user?.full_name;
+          const message =
+            sender && !hydrated.content?.toLowerCase().startsWith(sender.toLowerCase())
+              ? `${sender} ${hydrated.content}`
+              : hydrated.content;
 
           toast({
             title: "New Notification",
-            description: hydrated.content,
+            description: message,
           });
 
           NotificationService.sendBrowserPushNotification("BuildLink Notification", {
-            body: hydrated.content,
+            body: message,
             tag: hydrated.id,
           });
         },
@@ -130,21 +157,42 @@ const EnhancedNotificationsDropdown = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, toast]);
+  }, [user, toast, queryClient]);
 
-  const markAsRead = async (id: string) => {
-    await NotificationService.markAsRead(id);
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
-    );
-    setUnreadCount((prev) => Math.max(0, prev - 1));
+  // Remove from the list immediately, then mark as read in the database.
+  // If the update fails, reload so the notifications reappear rather than silently vanishing.
+  const dismiss = async (ids: string[]) => {
+    ids.forEach((id) => dismissedIds.current.add(id));
+    setNotifications((prev) => prev.filter((n) => !ids.includes(n.id)));
+
+    const { error } = await NotificationService.markManyAsRead(ids);
+    if (error) {
+      ids.forEach((id) => dismissedIds.current.delete(id));
+      toast({
+        title: "Couldn't update notifications",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+      loadNotifications();
+    }
   };
 
   const markAllAsRead = async () => {
     if (!user) return;
-    await NotificationService.markAllAsRead(user.id);
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    setUnreadCount(0);
+    const ids = notifications.map((n) => n.id);
+    ids.forEach((id) => dismissedIds.current.add(id));
+    setNotifications([]);
+
+    const { error } = await NotificationService.markAllAsRead(user.id);
+    if (error) {
+      ids.forEach((id) => dismissedIds.current.delete(id));
+      toast({
+        title: "Couldn't update notifications",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+      loadNotifications();
+    }
   };
 
   const filteredNotifications = notifications
@@ -163,9 +211,11 @@ const EnhancedNotificationsDropdown = () => {
   );
 
   const handleNotificationClick = async (n: any) => {
-    if (!n.read) await markAsRead(n.id);
+    // A grouped entry ("A, B liked your post") stands for several notifications — clear them all
+    void dismiss(n.groupIds?.length ? n.groupIds : [n.id]);
 
-    const postId = n.post_id || n.entity_id || n.target_id || n.data?.post_id || n.data?.entity_id;
+    const target = parseNotificationLink(n.link);
+    const postId = n.post_id || target.postId || n.entity_id || n.target_id || n.data?.post_id || n.data?.entity_id;
     const userId = n.from_user?.id || n.user_id;
 
     switch (n.type) {
@@ -192,6 +242,14 @@ const EnhancedNotificationsDropdown = () => {
           openComments(postId);
         }
         navigate(`/feed`);
+        break;
+
+      case "application":
+      case "application_update":
+        openInbox(
+          target.inboxTab ?? (n.type === "application" ? "submissions" : "interests"),
+          target.applicationId,
+        );
         break;
 
       case "job":
@@ -267,7 +325,7 @@ const EnhancedNotificationsDropdown = () => {
               </div>
             ) : groupedNotifications.length === 0 ? (
               <div className="p-8 text-center text-sm text-muted-foreground">
-                No notifications yet
+                You're all caught up
               </div>
             ) : (
               groupedNotifications.map((n) => {
@@ -315,11 +373,6 @@ const EnhancedNotificationsDropdown = () => {
                         </p>
                       </div>
                     </div>
-
-                    {/* Unread dot */}
-                    {!n.read && (
-                      <div className="mt-2 h-2 w-2 flex-shrink-0 rounded-full bg-primary" />
-                    )}
                   </div>
                 );
               })

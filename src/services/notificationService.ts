@@ -38,11 +38,22 @@ export const NotificationService = {
 		return { data, error }
 	},
 
-	async getNotificationsPaginated(userId: string, limit: number = 20, offset: number = 0) {
-		const { data, error } = await supabase
+	async getNotificationsPaginated(
+		userId: string,
+		limit: number = 20,
+		offset: number = 0,
+		options: { unreadOnly?: boolean } = {},
+	) {
+		let query = supabase
 			.from("notifications")
 			.select("*, from_user:from_user_id(id, full_name, avatar)")
 			.eq("user_id", userId)
+
+		if (options.unreadOnly) {
+			query = query.eq("read", false)
+		}
+
+		const { data, error } = await query
 			.order("created_at", { ascending: false })
 			.range(offset, offset + limit - 1)
 		return { data, error }
@@ -78,6 +89,15 @@ export const NotificationService = {
 		return { data, error }
 	},
 
+	async markManyAsRead(notificationIds: string[]) {
+		if (notificationIds.length === 0) return { data: null, error: null }
+		const { data, error } = await supabase
+			.from("notifications")
+			.update({ read: true })
+			.in("id", notificationIds)
+		return { data, error }
+	},
+
 	async markAllAsRead(userId: string) {
 		const { data, error } = await supabase
 			.from("notifications")
@@ -89,7 +109,7 @@ export const NotificationService = {
 
 	async hydrateNotification(rawNotification: any): Promise<Notification> {
 		const notification: Notification = {
-			...rawNotification,
+			...withNotificationTarget(rawNotification),
 			category: getNotificationCategory(rawNotification),
 			read: rawNotification.read ?? false,
 		}
@@ -143,6 +163,38 @@ export const NotificationService = {
 	},
 }
 
+export interface NotificationTarget {
+	postId?: string
+	inboxTab?: "submissions" | "interests"
+	applicationId?: string
+}
+
+/**
+ * Notifications created by the database point at what they're about through
+ * `link`, e.g. `/feed?post=<id>` or `/feed?inbox=submissions&application=<id>`.
+ */
+export function parseNotificationLink(link?: string | null): NotificationTarget {
+	if (!link) return {}
+	try {
+		const url = new URL(link, "https://buildlink.local")
+		const inbox = url.searchParams.get("inbox")
+		return {
+			postId: url.searchParams.get("post") ?? undefined,
+			inboxTab: inbox === "submissions" || inbox === "interests" ? inbox : undefined,
+			applicationId: url.searchParams.get("application") ?? undefined,
+		}
+	} catch {
+		return {}
+	}
+}
+
+/** Fill `post_id` from `link` so grouping and click-to-open work for every notification */
+export function withNotificationTarget<T extends { post_id?: string; link?: string | null }>(notification: T): T {
+	if (notification.post_id) return notification
+	const { postId } = parseNotificationLink(notification.link)
+	return postId ? { ...notification, post_id: postId } : notification
+}
+
 export function getNotificationCategory(notification: { category?: string | null; type?: string | null }): string {
 	if (notification.category && notification.category !== "general") {
 		return notification.category.toLowerCase()
@@ -163,6 +215,7 @@ export function getNotificationCategory(notification: { category?: string | null
 			return "connections"
 		case "job":
 		case "application":
+		case "application_update":
 			return "jobs"
 		case "mentorship":
 		case "mentor_request":
@@ -183,6 +236,8 @@ export function getNotificationCategory(notification: { category?: string | null
 export interface GroupedNotification extends Notification {
 	groupCount?: number
 	groupUsers?: { full_name: string; avatar: string }[]
+	/** IDs of every notification this grouped entry stands for (including the representative) */
+	groupIds?: string[]
 }
 
 const GROUP_WINDOW_MS = 60 * 60 * 1000
@@ -193,7 +248,7 @@ export function groupNotifications(notifications: Notification[]): GroupedNotifi
 
 	for (const n of notifications) {
 		const normalized: Notification = {
-			...n,
+			...withNotificationTarget(n),
 			category: getNotificationCategory(n),
 		}
 
@@ -245,6 +300,7 @@ export function groupNotifications(notifications: Notification[]): GroupedNotifi
 
 		representative.groupCount = items.length
 		representative.groupUsers = uniqueUsers
+		representative.groupIds = items.map((n) => n.id)
 		grouped.push(representative)
 	}
 

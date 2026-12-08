@@ -17,9 +17,11 @@ import { connectionsService } from "@/services/connectionsService"
 import { useToast } from "@/hooks/use-toast"
 import { supabase } from "@/integrations/supabase/client"
 import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 import AboutActivitySection from "../profile-sections/details/AboutActivitySection"
-import SuggestedConnections from "@/components/profile/SuggestedConnections"
 import CompanyProfileSections from "@/components/profile/CompanyProfileSections"
+import FeedLayout from "@/components/FeedLayout"
+import { TabContentSkeleton } from "@/components/skeletons/PageSkeletons"
 
 // ---------------------------------------------------------------------------
 // Shared profile types
@@ -32,7 +34,7 @@ interface ConnectionProfileRow {
 }
 
 // ---------------------------------------------------------------------------
-// Right discovery rail: connections and suggested profiles
+// Right discovery rail: connections
 // ---------------------------------------------------------------------------
 
 const ProfileRail = ({
@@ -45,7 +47,7 @@ const ProfileRail = ({
 	connectionsLoading: boolean
 }) => {
 	return (
-		<div className="space-y-5">
+		<>
 			{/* Connections preview */}
 			<Card>
 				<CardContent className="py-5">
@@ -59,24 +61,32 @@ const ProfileRail = ({
 						<p className="text-sm text-muted-foreground">Loading connections…</p>
 					) : connections.length > 0 ? (
 						<div className="grid grid-cols-4 gap-3">
-							{connections.map((conn) => (
-								<div key={conn.id} className="flex flex-col items-center gap-1.5">
-									{conn.avatar ? (
-										<img
-											src={conn.avatar}
-											alt={conn.full_name || "Connection"}
-											className="h-10 w-10 rounded-full object-cover"
-											loading="lazy" />
-									) : (
-										<div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
-											{(conn.full_name || "?").charAt(0).toUpperCase()}
-										</div>
-									)}
-									<span className="max-w-[60px] truncate text-[10px] leading-none text-muted-foreground">
-										{conn.full_name?.split(" ")[0] || "Member"}
-									</span>
-								</div>
-							))}
+							{connections.map((conn) => {
+								const name = conn.full_name || "Member"
+								return (
+									<Link
+										key={conn.id}
+										to={`/profile/${conn.id}`}
+										aria-label={`View ${name}'s profile`}
+										title={name}
+										className="group flex flex-col items-center gap-1.5 rounded-md p-1 transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+										{conn.avatar ? (
+											<img
+												src={conn.avatar}
+												alt=""
+												className="h-10 w-10 rounded-full object-cover transition group-hover:ring-2 group-hover:ring-primary"
+												loading="lazy" />
+										) : (
+											<div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground transition group-hover:ring-2 group-hover:ring-primary">
+												{name.charAt(0).toUpperCase()}
+											</div>
+										)}
+										<span className="max-w-[60px] truncate text-[10px] leading-none text-muted-foreground group-hover:text-foreground">
+											{conn.full_name?.split(" ")[0] || "Member"}
+										</span>
+									</Link>
+								)
+							})}
 						</div>
 					) : (
 						<EmptyState
@@ -87,10 +97,7 @@ const ProfileRail = ({
 					)}
 				</CardContent>
 			</Card>
-
-			{/* Suggested connections — self-hiding when there are no suggestions */}
-			<SuggestedConnections profileId={profile.id} showEmpty />
-		</div>
+		</>
 	)
 }
 
@@ -161,11 +168,7 @@ const ProfileBoard = () => {
 	}, [profile?.id, profile?.organization, profile?.user_type, toast])
 
 	if (loading) {
-		return (
-			<div className="flex h-64 items-center justify-center">
-				<div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary"></div>
-			</div>
-		)
+		return <TabContentSkeleton tab="profile" />
 	}
 
 	if (!profile) {
@@ -188,7 +191,15 @@ const ProfileBoard = () => {
 			: { bg: "bg-student-100 dark:bg-student-900/50", text: "text-student-700 dark:text-student-300" }
 
 	return (
-		<div className="core-vertical-grid mx-auto w-full max-w-7xl px-1 sm:px-0">
+		<FeedLayout
+			showAsideOnMobile
+			aside={
+				<ProfileRail
+					profile={profile}
+					connections={connections}
+					connectionsLoading={connectionsLoading}
+				/>
+			}>
 			{/* Identity header */}
 			<ProfileHeader
 				profile={profile}
@@ -235,75 +246,66 @@ const ProfileBoard = () => {
 				</Card>
 			</div>
 
-			<div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-				<div className="min-w-0 space-y-4 sm:space-y-6">
-					<AboutActivitySection
-						profile={profile}
-						publicProfile={false}
-						userPosts={userPosts}
-						handleProfileUpdate={handleProfileUpdate}
-					/>
-					{isCompany ? (
-						<>
-							<ProfileSkillsSection
-								profile={profile}
-								canEdit={true}
-								handleProfileUpdate={handleProfileUpdate}
-							/>
-							<PortfolioSection
-								profile={profile}
-								canEdit={true}
-								handleProfileUpdate={handleProfileUpdate}
-							/>
-							<CompanyProfileSections
-								profile={profile as CompanyProfile}
-								canEdit
-								onProfileUpdated={handleProfileUpdate}
-							/>
-						</>
-					) : (
-						<>
-							<ProfileSkillsSection
-								profile={profile}
-								canEdit={true}
-								handleProfileUpdate={handleProfileUpdate}
-							/>
-							{/* Featured projects — project-first hierarchy */}
-							<PortfolioSection
-								profile={profile}
-								canEdit={true}
-								handleProfileUpdate={handleProfileUpdate}
-							/>
-							{/* Professional experience */}
-							<ProfileExperience
-								canEdit={true}
-								profile={profile}
-								handleProfileUpdate={handleProfileUpdate}
-							/>
-							{/* Education & training */}
-							<ProfileEducation
-								canEdit={true}
-								profile={profile}
-								handleProfileUpdate={handleProfileUpdate}
-							/>
-							{/* Licences & certifications */}
-							<ProfileCertifications
-								canEdit={true}
-								profile={profile}
-								handleProfileUpdate={handleProfileUpdate}
-							/>
-						</>
-					)}
-				</div>
-				<aside className="min-w-0">
-					<ProfileRail
-						profile={profile}
-						connections={connections}
-						connectionsLoading={connectionsLoading}
-					/>
-				</aside>
+			<div className="min-w-0 space-y-4 sm:space-y-6">
+				<AboutActivitySection
+					profile={profile}
+					publicProfile={false}
+					userPosts={userPosts}
+					handleProfileUpdate={handleProfileUpdate}
+				/>
+				{isCompany ? (
+					<>
+						<ProfileSkillsSection
+							profile={profile}
+							canEdit={true}
+							handleProfileUpdate={handleProfileUpdate}
+						/>
+						<PortfolioSection
+							profile={profile}
+							canEdit={true}
+							handleProfileUpdate={handleProfileUpdate}
+						/>
+						<CompanyProfileSections
+							profile={profile as CompanyProfile}
+							canEdit
+							onProfileUpdated={handleProfileUpdate}
+						/>
+					</>
+				) : (
+					<>
+						<ProfileSkillsSection
+							profile={profile}
+							canEdit={true}
+							handleProfileUpdate={handleProfileUpdate}
+						/>
+						{/* Featured projects — project-first hierarchy */}
+						<PortfolioSection
+							profile={profile}
+							canEdit={true}
+							handleProfileUpdate={handleProfileUpdate}
+						/>
+						{/* Professional experience */}
+						<ProfileExperience
+							canEdit={true}
+							profile={profile}
+							handleProfileUpdate={handleProfileUpdate}
+						/>
+						{/* Education & training */}
+						<ProfileEducation
+							canEdit={true}
+							profile={profile}
+							handleProfileUpdate={handleProfileUpdate}
+						/>
+						{/* Licences & certifications */}
+						<ProfileCertifications
+							canEdit={true}
+							profile={profile}
+							handleProfileUpdate={handleProfileUpdate}
+						/>
+					</>
+				)}
 			</div>
-		</div>
+		</FeedLayout>
 	)
 }
 

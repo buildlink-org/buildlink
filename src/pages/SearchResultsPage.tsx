@@ -10,6 +10,7 @@ import TopBar from "@/components/TopBar";
 import CorePageGrid from "@/components/CorePageGrid";
 import ResponsiveNavigation from "@/components/ResponsiveNavigation";
 import { OfflineIndicator } from "@/components/OfflineIndicator";
+import { SearchResultsSkeleton } from "@/components/skeletons/PageSkeletons";
 
 export default function SearchResultsPage() {
   const [params, setParams] = useSearchParams();
@@ -57,7 +58,7 @@ export default function SearchResultsPage() {
 						<Button type="submit">Search</Button>
 					</form>
 
-					{loading && <p className="text-sm text-muted-foreground">Searching…</p>}
+					{loading && <SearchResultsSkeleton />}
 
 					{!loading && profiles.length === 0 && q.trim().length >= 2 && <p className="text-sm text-muted-foreground">No results for “{q}”.</p>}
 

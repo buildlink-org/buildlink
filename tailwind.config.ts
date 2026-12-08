@@ -60,8 +60,9 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#a51e06",
-          foreground: "#FFFFFF",
+          // Theme-aware: light mode is #a51e06, dark mode a lighter tint (see --primary in index.css)
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
           50: "#fce8e5", // very light tint
           100: "#f7c4bc",
           200: "#f29b8e",
@@ -107,6 +108,20 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+      },
+      // Text-like uses of `primary` read --primary-text, which is brighter in dark mode
+      // so red text, icons, borders and focus rings stay readable on dark surfaces.
+      textColor: {
+        primary: {
+          DEFAULT: "hsl(var(--primary-text))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+      },
+      borderColor: {
+        primary: { DEFAULT: "hsl(var(--primary-text))" },
+      },
+      ringColor: {
+        primary: { DEFAULT: "hsl(var(--primary-text))" },
       },
       borderRadius: {
         lg: "var(--radius)",

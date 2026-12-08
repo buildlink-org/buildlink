@@ -1,6 +1,9 @@
-import EmojiPicker, { Theme } from "emoji-picker-react"
+import type { Theme } from "emoji-picker-react"
 import { Smile } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, lazy, Suspense } from "react"
+
+// The picker library is large; it only downloads when the popover is first opened
+const EmojiPicker = lazy(() => import("emoji-picker-react"))
 import { Button } from "@/components/ui/button"
 import {
 	Popover,
@@ -80,13 +83,21 @@ export default function EmojiPickerButton({
 					max-h-[80vh]
 				"
 				>
+				<Suspense
+					fallback={
+						<div
+							className="flex items-center justify-center rounded-lg bg-background text-sm text-muted-foreground"
+							style={{ width: isMobile ? 300 : 380, height: isMobile ? 250 : 430 }}>
+							Loading emojis…
+						</div>
+					}>
 				<EmojiPicker
 					width={isMobile ? 300 : 380}
 					height={isMobile ? 250 : 430}
 					lazyLoadEmojis
 					searchDisabled={false}
 					skinTonesDisabled={isMobile}
-					theme={isDark ? Theme.DARK : Theme.LIGHT}
+					theme={(isDark ? "dark" : "light") as Theme}
 					previewConfig={{
 						showPreview: !isMobile,
 					}}
@@ -94,6 +105,7 @@ export default function EmojiPickerButton({
 						onSelect(emojiData.emoji)
 					}}
 				/>
+				</Suspense>
 			</PopoverContent>
 		</Popover>
 	)

@@ -7,7 +7,9 @@ All colors MUST be HSL.
 */
 
 @layer base {
-  :root {
+  /* `.light` re-applies the light palette inside a dark page (e.g. the always-light landing page) */
+  :root,
+  .light {
     --background: 0 0% 100%;
     --foreground: 220 15% 15%;
 
@@ -17,9 +19,11 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 220 15% 15%;
 
-    /* BuildLink RedBrown - Original Brand */
-    --primary: 12 65% 35%;
-    --primary-foreground: 0 0% 98%;
+    /* BuildLink brand red (#a51e06) — fills: bg-primary, buttons, badges */
+    --primary: 9.1 93% 33.5%;
+    --primary-foreground: 0 0% 100%;
+    /* Brand red for text, icons, borders and rings (same as --primary in light mode) */
+    --primary-text: 9.1 93% 33.5%;
     --primary-light: 12 55% 50%;
 
     /* Clean White - Professional & Modern */
@@ -33,14 +37,15 @@ All colors MUST be HSL.
     --accent-light: 8 60% 40%;
 
     --muted: 12 20% 95%;
-    --muted-foreground: 12 15% 45%;
+    --muted-foreground: 12 15% 44%;
 
-    --destructive: 0 84% 60%;
+    /* Dark enough for white text (5.8:1) and for red text on white */
+    --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 98%;
 
     --border: 12 15% 88%;
     --input: 12 15% 88%;
-    --ring: 12 65% 35%;
+    --ring: 9.1 93% 33.5%;
 
     --radius: 0.75rem;
 
@@ -71,8 +76,12 @@ All colors MUST be HSL.
     --popover: 222.2 84% 10%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 12 65% 60%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    /* Fills keep the exact brand red with white text (7.5:1) */
+    --primary: 9.1 93% 33.5%;
+    --primary-foreground: 0 0% 100%;
+    /* #a51e06 is only 2.6:1 as text on dark surfaces, so text/icons/borders use a
+       brighter true red (#f65c51): 6.0:1 on cards, 4.55:1 on muted */
+    --primary-text: 4 90% 64%;
 
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
@@ -83,12 +92,14 @@ All colors MUST be HSL.
     --accent: 217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    /* Readable as red text on dark surfaces (5.4:1), with dark text on red badges/buttons */
+    --destructive: 0 84% 62%;
+    --destructive-foreground: 222.2 47.4% 11.2%;
 
-    --border: 222.2 84% 15%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    /* Card/divider borders were 1.1:1 (invisible); inputs need 3:1 to be identifiable */
+    --border: 217.2 32.6% 22%;
+    --input: 217.2 32.6% 41%;
+    --ring: 4 90% 64%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;

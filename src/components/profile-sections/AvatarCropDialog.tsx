@@ -60,7 +60,7 @@ const AvatarCropDialog = ({
         </DialogHeader>
         {imageSrc && (
           <div className="flex flex-col items-center space-y-3">
-            <div className="relative w-full h-60 bg-gray-100 rounded-lg overflow-hidden" style={{ aspectRatio: "1 / 1" }}>
+            <div className="relative w-full h-60 bg-muted rounded-lg overflow-hidden" style={{ aspectRatio: "1 / 1" }}>
               <Cropper
                 image={imageSrc}
                 crop={crop}

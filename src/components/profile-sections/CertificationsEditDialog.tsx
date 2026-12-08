@@ -159,7 +159,7 @@ const CertificationsEditDialog = ({ children, currentProfile, onProfileUpdated }
                     <div className="flex justify-between items-start">
                       <div className="flex-1">
                         <h4 className="font-medium">{cert.name}</h4>
-                        <p className="text-gray-600">{cert.issuer}</p>
+                        <p className="text-muted-foreground">{cert.issuer}</p>
                         <p className="text-sm text-gray-500">{cert.date}</p>
                         {cert.credential_id && (
                           <p className="text-xs text-gray-500">Credential ID: {cert.credential_id}</p>

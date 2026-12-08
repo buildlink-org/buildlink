@@ -357,7 +357,7 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 							maxLength={80}
 							className="flex-1 min-w-0 bg-transparent text-sm font-semibold text-foreground outline-none border-b border-primary"
 						/>
-						<button type="button" onClick={commitEdit} className="text-green-600 hover:text-green-700 p-0.5" aria-label="Save">
+						<button type="button" onClick={commitEdit} className="text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 p-0.5" aria-label="Save">
 							<Check className="h-3.5 w-3.5" />
 						</button>
 						<button type="button" onClick={cancelEdit} className="text-muted-foreground hover:text-destructive p-0.5" aria-label="Cancel">

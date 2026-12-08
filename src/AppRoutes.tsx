@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import AdminRoute from "@/components/auth/AdminRoute";
 import PublicRoute from "./components/auth/PublicRoute";
 import LandingPage from "./pages/LandingPage";
+import { RouteSkeleton } from "@/components/skeletons/PageSkeletons";
 
 const Home = lazy(() => import("./pages/Home"));
 const ResourceHub = lazy(() => import("./pages/ResourceHub"));
@@ -17,14 +18,8 @@ const PublicProfile = lazy(() => import("@/pages/PublicProfile"));
 const ProfileSettings = lazy(() => import("@/pages/ProfileSettings"));
 const SearchResultsPage = lazy(() => import("./pages/SearchResultsPage"));
 
-const RouteFallback = () => (
-  <div className="min-h-screen flex items-center justify-center">
-    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
-  </div>
-);
-
 const AppRoutes = () => (
-  <Suspense fallback={<RouteFallback />}>
+  <Suspense fallback={<RouteSkeleton />}>
     <Routes>
       <Route path="/" element={
         <PublicRoute>

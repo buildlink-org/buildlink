@@ -18,7 +18,7 @@ const UserAvatarHeader: React.FC<UserAvatarHeaderProps> = React.memo(({ user }) 
     >
       <Avatar className={cn(isMobile ? "h-8 w-8" : "h-10 w-10")}>
         <AvatarImage src={user?.user_metadata?.avatar_url} />
-        <AvatarFallback className="bg-primary text-white">
+        <AvatarFallback className="bg-primary text-primary-foreground">
           {user?.user_metadata?.full_name?.charAt(0) || 'U'}
         </AvatarFallback>
       </Avatar>

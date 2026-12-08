@@ -49,13 +49,13 @@ const EducationList = ({
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <h4 className="font-medium">{edu.degree}</h4>
-                  <p className="text-gray-600">{edu.institution}</p>
+                  <p className="text-muted-foreground">{edu.institution}</p>
                   {edu.fieldOfStudy && (
                     <p className="text-sm text-gray-500">Field of study: {edu.fieldOfStudy}</p>
                   )}
                   {eduPeriod(edu) && <p className="text-sm text-gray-500">{eduPeriod(edu)}</p>}
                   {edu.description && (
-                    <p className="text-sm text-gray-700 mt-2">{edu.description}</p>
+                    <p className="text-sm text-foreground mt-2">{edu.description}</p>
                   )}
                 </div>
                 <div className="flex space-x-1">

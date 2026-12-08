@@ -37,10 +37,10 @@ const ExperienceList = ({
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <h4 className="font-medium">{exp.title}</h4>
-                  <p className="text-gray-600">{exp.company}</p>
+                  <p className="text-muted-foreground">{exp.company}</p>
                   <p className="text-sm text-gray-500">{exp.duration}</p>
                   {exp.description && (
-                    <p className="mt-2 text-sm text-gray-700">{exp.description}</p>
+                    <p className="mt-2 text-sm text-foreground">{exp.description}</p>
                   )}
                 </div>
                 <div className="flex space-x-1">

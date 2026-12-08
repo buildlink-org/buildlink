@@ -735,7 +735,7 @@ describe("professional profile design", () => {
 		expect(screen.queryByText("No professional experience listed yet")).not.toBeInTheDocument()
 		expect(screen.queryByText("No licences or certifications listed yet")).not.toBeInTheDocument()
 		expect(screen.queryByText("Languages")).not.toBeInTheDocument()
-		const recommendationsRail = screen.getByRole("complementary")
-		expect(recommendationsRail.parentElement?.className).toContain("lg:grid-cols-[minmax(0,1fr)_20rem]")
+		// "Suggested For You" is shown on the home feed only, so public profiles have no recommendations rail
+		expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
 	})
 })

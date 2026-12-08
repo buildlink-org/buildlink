@@ -9,6 +9,7 @@ import { UserProfile } from "@/types"
 import TopBar from "@/components/TopBar"
 import { useNavigate } from "react-router-dom"
 import Footer from "./LandingPage/components/Footer"
+import { AdminAnalyticsContentSkeleton } from "@/components/skeletons/PageSkeletons"
 
 export default function AdminAnalyticsPage() {
 	const { isAdmin } = useIsAdmin()
@@ -49,15 +50,17 @@ export default function AdminAnalyticsPage() {
 		enabled: isAdmin,
 	})
 
-	if (!isAdmin) return <div className="p-8 text-center text-red-600">Admins only.</div>
+	if (!isAdmin) return <div className="p-8 text-center text-destructive">Admins only.</div>
 	if (isLoading)
 		return (
-			<div className="flex items-center justify-center py-4 text-sm text-muted-foreground">
-				<div className="mr-2 h-4 w-4 animate-spin rounded-full border-b-2 border-primary" />
-				Loading analytics...
-			</div>
+			<>
+				<TopBar onLogoClick={() => navigate("/feed")} />
+				<div className="mx-auto mt-10 max-w-5xl p-4 md:p-8">
+					<AdminAnalyticsContentSkeleton />
+				</div>
+			</>
 		)
-	if (error) return <div className="p-8 text-red-600">{error.message}</div>
+	if (error) return <div className="p-8 text-destructive">{error.message}</div>
 
 	const metrics = [
 		{ label: "Total Users", value: stats?.professionalsCount, icon: Users },

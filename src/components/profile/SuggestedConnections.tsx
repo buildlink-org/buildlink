@@ -27,6 +27,8 @@ interface SuggestionRow {
 interface SuggestedConnectionsProps {
 	profileId: string
 	showEmpty?: boolean
+	/** "carousel" scrolls horizontally (wide profile pages); "list" stacks rows (narrow sidebars) */
+	layout?: "carousel" | "list"
 }
 
 const shuffle = <T,>(items: T[]) => {
@@ -38,7 +40,7 @@ const shuffle = <T,>(items: T[]) => {
 	return shuffled
 }
 
-const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, showEmpty = false }) => {
+const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, showEmpty = false, layout = "carousel" }) => {
 	const { user } = useAuth()
 	const [suggestions, setSuggestions] = useState<SuggestionRow[]>([])
 	const [loading, setLoading] = useState(true)
@@ -146,49 +148,78 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 		) : null
 	}
 
+	const renderAvatar = (profile: ProfileRow) =>
+		profile.avatar ? (
+			<img
+				src={profile.avatar}
+				alt={profile.full_name || "Member"}
+				loading="lazy"
+				className="h-11 w-11 shrink-0 rounded-full object-cover"
+			/>
+		) : (
+			<div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
+				{(profile.full_name || "?").charAt(0).toUpperCase()}
+			</div>
+		)
+
+	const renderDetails = (s: SuggestionRow) => (
+		<div className="min-w-0 flex-1">
+			<Link to={`/profile/${s.profile.id}`} className="block truncate text-sm font-medium text-foreground hover:text-primary">
+				{s.profile.full_name}
+			</Link>
+			<AccountTypeBadge userType={s.profile.user_type || "student"} className="mt-1 max-w-full text-[10px]" />
+			<p className="mt-0.5 truncate text-xs text-muted-foreground">{s.subtitle}</p>
+		</div>
+	)
+
+	const renderConnect = (profile: ProfileRow) =>
+		user ? (
+			<ConnectButton targetUserId={profile.id} size="sm" className="shrink-0 px-3" />
+		) : (
+			<Button asChild variant="outline" size="sm" className="shrink-0 px-3">
+				<Link to="/auth">Connect</Link>
+			</Button>
+		)
+
+	if (layout === "list") {
+		return (
+			<Card>
+				<CardContent className="py-5">
+					<SectionHeader title="Suggested For You" description="Profiles connected by skills, profession, or organization" />
+					<ul className="divide-y divide-border">
+						{suggestions.map((s) => (
+							<li key={s.profile.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+								{renderAvatar(s.profile)}
+								{renderDetails(s)}
+								{renderConnect(s.profile)}
+							</li>
+						))}
+					</ul>
+				</CardContent>
+			</Card>
+		)
+	}
+
 	return (
 		<Card>
 			<CardContent className="py-5">
-				<div className="mb-3 flex items-center justify-between">
-					<SectionHeader title="Suggested For You" description="Profiles connected by skills, profession, or organization" />
-					<Button variant="ghost" size="sm" className="shrink-0" onClick={() => scrollRef.current?.scrollBy({ left: 300, behavior: "smooth" })}>
-						More <ChevronRight className="ml-1 h-4 w-4" />
-					</Button>
-				</div>
+				<SectionHeader
+					title="Suggested For You"
+					description="Profiles connected by skills, profession, or organization"
+					action={
+						<Button variant="ghost" size="sm" onClick={() => scrollRef.current?.scrollBy({ left: 300, behavior: "smooth" })}>
+							More <ChevronRight className="ml-1 h-4 w-4" />
+						</Button>
+					}
+				/>
 				<div ref={scrollRef} className="flex snap-x gap-3 overflow-x-auto pb-2">
-					{suggestions.map((s) => {
-						const profile = s.profile
-						return (
-						<div key={profile.id} className="flex min-w-[220px] max-w-[260px] snap-start items-center gap-2 rounded-lg border border-border bg-card p-3">
-							{profile.avatar ? (
-								<img
-									src={profile.avatar}
-									alt={profile.full_name || "Member"}
-									loading="lazy"
-									className="h-11 w-11 shrink-0 rounded-full object-cover"
-								/>
-							) : (
-								<div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
-									{(profile.full_name || "?").charAt(0).toUpperCase()}
-								</div>
-							)}
-							<div className="min-w-0 flex-1">
-								<Link to={`/profile/${profile.id}`} className="block truncate text-sm font-medium text-foreground hover:text-primary">
-									{profile.full_name}
-								</Link>
-								<AccountTypeBadge userType={profile.user_type || "student"} className="mt-1 text-[10px]" />
-								<p className="truncate text-xs text-muted-foreground">{s.subtitle}</p>
-							</div>
-							{user ? (
-								<ConnectButton targetUserId={profile.id} size="sm" className="shrink-0 px-2" />
-							) : (
-								<Button asChild variant="outline" size="sm" className="shrink-0 px-2">
-									<Link to="/auth">Connect</Link>
-								</Button>
-							)}
+					{suggestions.map((s) => (
+						<div key={s.profile.id} className="flex min-w-[240px] max-w-[280px] snap-start items-center gap-3 rounded-lg border border-border bg-card p-3">
+							{renderAvatar(s.profile)}
+							{renderDetails(s)}
+							{renderConnect(s.profile)}
 						</div>
-						)
-					})}
+					))}
 				</div>
 			</CardContent>
 		</Card>

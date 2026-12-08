@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom"
 import UserProfileButton from "@/components/UserProfileButton"
 import SearchDialog from "@/components/SearchDialog"
 import EnhancedNotificationsDropdown from "@/components/EnhancedNotificationsDropdown"
+import ThemeToggle from "@/components/ThemeToggle"
 import SearchDropdown from "./SearchDropdown"
 import { useIsAdmin } from "@/hooks/useIsAdmin"
 import { cn } from "@/lib/utils"
@@ -77,6 +78,7 @@ const TopBar = ({ onLogoClick, onMenuClick, loading }: TopBarProps) => {
 							</Link>
 						</>
 					)}
+					<ThemeToggle />
 					<EnhancedNotificationsDropdown />
 					<UserProfileButton />
 				</div>

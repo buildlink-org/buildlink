@@ -121,7 +121,7 @@ const AdminPanelResources = () => {
 	}
 
 	if (adminLoading) return <div className="p-8 text-center">Checking permissions...</div>
-	if (!isAdmin) return <div className="p-8 text-center text-red-600">You must be an admin to access this page.</div>
+	if (!isAdmin) return <div className="p-8 text-center text-destructive">You must be an admin to access this page.</div>
 
 	const handleGoBack = () => {
 		navigate("/feed")
@@ -240,7 +240,7 @@ const AdminPanelResources = () => {
 						<Skeleton className="h-16 w-full" />
 					</div>
 				) : error ? (
-					<div className="text-red-600">{error.message}</div>
+					<div className="text-destructive">{error.message}</div>
 				) : (
 					<Card>
 						<CardHeader>
