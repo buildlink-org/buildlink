@@ -1,5 +1,7 @@
 
+import { useId } from "react";
 import { Card, CardContent } from "../ui/card";
+import ReadMoreText from "@/components/ReadMore";
 import { MessageSquare, Edit, Heart, Share2, FileText } from "lucide-react";
 import { parsePostImages } from "@/lib/uploadUtils";
 import { getFilenameFromUrl } from "@/lib/utils";
@@ -8,9 +10,27 @@ interface ProfileActivityProps {
   userPosts: any[];
   noCard?: boolean;
   userType?: string;
+  /**
+   * How many posts to show, newest first. When set, the list starts with the
+   * latest post and a button reveals earlier ones, keeping the section about the
+   * size of the Bio tab it switches with.
+   */
+  visibleCount?: number;
+  onVisibleCountChange?: (count: number) => void;
 }
 
-const ProfileActivity = ({ userPosts, noCard = false, userType }: ProfileActivityProps) => {
+/** Earlier posts revealed per "Show previous posts" click */
+export const ACTIVITY_PAGE_SIZE = 5;
+
+const ProfileActivity = ({ userPosts, noCard = false, userType, visibleCount, onVisibleCountChange }: ProfileActivityProps) => {
+  const listId = useId();
+  const isPaged = visibleCount !== undefined;
+  const sortedPosts = [...userPosts].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  );
+  const shownPosts = isPaged ? sortedPosts.slice(0, visibleCount) : sortedPosts.slice(0, 5);
+  const remaining = sortedPosts.length - shownPosts.length;
+
   const renderActivityItem = (post: any) => {
     const postImages = parsePostImages(post.image_url);
 
@@ -21,7 +41,9 @@ const ProfileActivity = ({ userPosts, noCard = false, userType }: ProfileActivit
             <Edit className="h-4 w-4" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-foreground mb-2 whitespace-pre-wrap">{post.content}</p>
+            <p className="text-foreground mb-2 whitespace-pre-wrap break-words">
+              <ReadMoreText text={post.content} maxLength={220} />
+            </p>
 
             {/* Render Post Images */}
             {postImages.length > 0 && (
@@ -30,13 +52,14 @@ const ProfileActivity = ({ userPosts, noCard = false, userType }: ProfileActivit
                   <img
                     src={postImages[0]}
                     alt="Post media"
-                    className="max-h-64 w-full object-cover rounded-lg"
+                    className="max-h-48 w-full object-cover rounded-lg"
+                    loading="lazy"
                   />
                 ) : (
                   <div className="grid grid-cols-2 gap-1.5 p-1">
                     {postImages.slice(0, 4).map((imgUrl: string, idx: number) => (
                       <div key={idx} className="relative aspect-video overflow-hidden rounded-md border">
-                        <img src={imgUrl} alt={`Post media ${idx + 1}`} className="h-full w-full object-cover" />
+                        <img src={imgUrl} alt={`Post media ${idx + 1}`} className="h-full w-full object-cover" loading="lazy" />
                         {idx === 3 && postImages.length > 4 && (
                           <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-sm font-bold">
                             +{postImages.length - 4} more
@@ -91,22 +114,39 @@ const ProfileActivity = ({ userPosts, noCard = false, userType }: ProfileActivit
 
   const activityContent = (
     <div className="flex-1 flex flex-col">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-foreground">Recent Activity</h2>
-        <span className="text-sm text-muted-foreground">{userPosts.length} posts</span>
+        <span className="text-sm text-muted-foreground">
+          {userPosts.length} {userPosts.length === 1 ? "post" : "posts"}
+        </span>
       </div>
       <div className="flex-1">
         {userPosts.length > 0 ? (
-          <div className="space-y-4">
-            <div className="space-y-4">
-              {userPosts.slice(0, 5).map(renderActivityItem)}
+          <div>
+            <div id={listId} className="[&>div:last-child]:mb-0 [&>div:last-child]:pb-0">
+              {shownPosts.map(renderActivityItem)}
             </div>
-            
-            {userPosts.length > 5 && (
-              <div className="pt-4 border-t border-border text-center">
-                <button className="text-primary hover:text-primary/80 text-sm font-medium transition-colors">
-                  View all {userPosts.length} posts →
-                </button>
+
+            {isPaged && (remaining > 0 || shownPosts.length > 1) && (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-border pt-3">
+                {remaining > 0 && (
+                  <button
+                    type="button"
+                    aria-controls={listId}
+                    onClick={() => onVisibleCountChange?.(shownPosts.length + ACTIVITY_PAGE_SIZE)}
+                    className="rounded-sm text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    {shownPosts.length === 1 ? "Show previous posts" : "Show more"} ({remaining})
+                  </button>
+                )}
+                {shownPosts.length > 1 && (
+                  <button
+                    type="button"
+                    aria-controls={listId}
+                    onClick={() => onVisibleCountChange?.(1)}
+                    className="rounded-sm text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    Show latest only
+                  </button>
+                )}
               </div>
             )}
           </div>

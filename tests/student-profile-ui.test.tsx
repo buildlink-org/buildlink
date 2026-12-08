@@ -741,3 +741,53 @@ describe("professional profile design", () => {
 		expect(screen.queryByRole("complementary")).not.toBeInTheDocument()
 	})
 })
+
+describe("profile activity tab", () => {
+	const posts = Array.from({ length: 8 }, (_, i) => ({
+		id: `post-${i}`,
+		content: `Post number ${i}`,
+		created_at: new Date(Date.UTC(2026, 0, i + 1)).toISOString(),
+		likes_count: 0,
+		comments_count: 0,
+		reposts_count: 0,
+	}))
+
+	it("keeps Bio and Activity in the same space and shows only the latest post at first", async () => {
+		const user = userEvent.setup()
+		const { container } = render(
+			<AboutActivitySection
+				profile={emptyStudentProfile}
+				userPosts={posts}
+				publicProfile
+			/>,
+		)
+
+		// Both panels share one grid cell so the card height doesn't change between tabs
+		const panels = container.querySelectorAll('[role="tabpanel"]')
+		expect(panels).toHaveLength(2)
+		panels.forEach((panel) => expect(panel.className).toContain("[grid-area:1/1]"))
+
+		await user.click(screen.getByRole("tab", { name: "Activity" }))
+
+		// Newest first, one post only
+		expect(screen.getByText("Post number 7")).toBeInTheDocument()
+		expect(screen.queryByText("Post number 6")).not.toBeInTheDocument()
+		expect(screen.getByText("8 posts")).toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "Show previous posts (7)" }))
+		expect(screen.getByText("Post number 2")).toBeInTheDocument()
+		expect(screen.queryByText("Post number 1")).not.toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "Show more (2)" }))
+		expect(screen.getByText("Post number 0")).toBeInTheDocument()
+
+		await user.click(screen.getByRole("button", { name: "Show latest only" }))
+		expect(screen.queryByText("Post number 6")).not.toBeInTheDocument()
+
+		// Leaving the tab collapses the list again
+		await user.click(screen.getByRole("button", { name: "Show previous posts (7)" }))
+		await user.click(screen.getByRole("tab", { name: "Bio" }))
+		await user.click(screen.getByRole("tab", { name: "Activity" }))
+		expect(screen.queryByText("Post number 6")).not.toBeInTheDocument()
+	})
+})
