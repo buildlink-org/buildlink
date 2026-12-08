@@ -187,7 +187,9 @@ describe("student profile UI", () => {
 
 		expect(bioTab).toHaveAttribute("aria-selected", "true")
 		expect(bioTab.className).toContain("data-[state=active]:bg-[#fde68a]")
-		expect(bioTab.closest(".dark\\:bg-student-900\\/50")).not.toBeNull()
+		// Student section cards use the plain card background, not the beige student tint
+		expect(bioTab.closest(".bg-card")).not.toBeNull()
+		expect(bioTab.closest(".bg-student-100")).toBeNull()
 		expect(activityTab.className).toContain("bg-white")
 		expect(activityTab.className).toContain("dark:bg-slate-950")
 		expect(screen.getByText("Share your course, your interests, and what you're working towards.")).toBeInTheDocument()

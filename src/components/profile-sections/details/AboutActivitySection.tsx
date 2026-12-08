@@ -10,8 +10,8 @@ const AboutActivitySection = ({ profile, userPosts, handleProfileUpdate, publicP
 	const getColorConfig = () => {
 		if (userType === "student") {
 			return {
-				bgColor: "bg-student-100 dark:bg-student-900/50",
-				borderColor: "border-student-200 dark:border-student-800",
+				bgColor: "bg-card",
+				borderColor: "border-border",
 				activeTabColor: "data-[state=active]:bg-[#fde68a] dark:data-[state=active]:bg-yellow-900",
 			}
 		} else if (userType === "professional") {

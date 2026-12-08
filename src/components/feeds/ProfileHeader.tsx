@@ -30,8 +30,8 @@ const ProfileHeader = ({ profile, uploading, handleAvatarChange, handleAvatarRem
 
 		if (userType === "student") {
 			return {
-				bgColor: "bg-student-100 dark:bg-student-900/50",
-				borderColor: "border-student-200 dark:border-student-800",
+				bgColor: "bg-card",
+				borderColor: "border-border",
 				titleColor: "text-student-900 dark:text-foreground",
 				descColor: "text-student-900/80 dark:text-muted-foreground",
 				iconEmoji: "",
