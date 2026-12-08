@@ -6,24 +6,26 @@ import { useToast } from "@/hooks/use-toast"
 
 interface ShareProfileDialogProps {
 	profileId: string
+	/** Readable handle; when present the shared link shows the name instead of the id */
+	profileSlug?: string | null
 	profileName?: string | null
 	/** Optional custom trigger element */
 	trigger?: React.ReactNode
 }
 
-/** Public profile URL for the given id. */
-const buildProfileUrl = (profileId: string): string =>
-	`${window.location.origin}/profile/${profileId}`
+/** Public profile URL, by readable slug when the profile has one */
+const buildProfileUrl = (profileId: string, profileSlug?: string | null): string =>
+	`${window.location.origin}/profile/${encodeURIComponent(profileSlug || profileId)}`
 
 /**
  * Share / public-preview dialog (report §8):
  * copies the public profile link or opens the native share sheet when available,
  * plus a direct "view public profile" link.
  */
-const ShareProfileDialog: React.FC<ShareProfileDialogProps> = ({ profileId, profileName, trigger }) => {
+const ShareProfileDialog: React.FC<ShareProfileDialogProps> = ({ profileId, profileSlug, profileName, trigger }) => {
 	const { toast } = useToast()
 	const [copied, setCopied] = useState(false)
-	const url = buildProfileUrl(profileId)
+	const url = buildProfileUrl(profileId, profileSlug)
 
 	const handleCopy = async () => {
 		try {

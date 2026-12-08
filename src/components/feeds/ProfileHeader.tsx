@@ -140,6 +140,7 @@ const ProfileHeader = ({ profile, uploading, handleAvatarChange, handleAvatarRem
 
 							<ShareProfileDialog
 								profileId={profile.id}
+								profileSlug={(profile as { slug?: string | null }).slug}
 								profileName={displayName}
 								trigger={
 									<Button variant="outline" size="icon" aria-label="Share profile">

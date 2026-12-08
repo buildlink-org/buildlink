@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import type { ReactNode } from "react"
-import { MemoryRouter, Route, Routes } from "react-router-dom"
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom"
 import AboutActivitySection from "@/components/profile-sections/details/AboutActivitySection"
 import AboutEditDialog from "@/components/profile-sections/AboutEditDialog"
 import CertificationsSection from "@/components/profile-sections/details/CertificationsSection"
@@ -50,6 +50,17 @@ vi.mock("@/services/connectionsService", () => ({
 
 vi.mock("@/stores/messagingStore", () => ({
 	useMessagingStore: () => vi.fn(),
+}))
+
+// Test fixtures use short ids ("student-1") rather than UUIDs; treat every
+// URL segment as an id and let individual tests choose the readable slug
+const profileUrlMocks = vi.hoisted(() => ({
+	getProfileSlug: vi.fn(async () => null as string | null),
+}))
+vi.mock("@/lib/profileUrl", () => ({
+	isProfileId: () => true,
+	resolveProfileParam: async (param: string) => param,
+	getProfileSlug: profileUrlMocks.getProfileSlug,
 }))
 
 vi.mock("@/components/profile/SuggestedConnections", () => ({
@@ -789,5 +800,33 @@ describe("profile activity tab", () => {
 		await user.click(screen.getByRole("tab", { name: "Bio" }))
 		await user.click(screen.getByRole("tab", { name: "Activity" }))
 		expect(screen.queryByText("Post number 6")).not.toBeInTheDocument()
+	})
+})
+
+describe("readable profile URLs", () => {
+	it("replaces the id in the address bar with the person's name slug", async () => {
+		publicProfileMocks.getPublicProfile.mockResolvedValue({ data: { ...emptyStudentProfile, id: "student-1" }, error: null })
+		publicProfileMocks.getConnectionStatus.mockResolvedValue({ data: null, error: null })
+		publicProfileMocks.recordProfileView.mockResolvedValue(undefined)
+		profileUrlMocks.getProfileSlug.mockResolvedValueOnce("test-student")
+
+		const ShowPath = () => <span data-testid="path">{useLocation().pathname}</span>
+		render(
+			<MemoryRouter initialEntries={["/profile/student-1"]}>
+				<Routes>
+					<Route
+						path="/profile/:profileId"
+						element={
+							<>
+								<PublicProfileView />
+								<ShowPath />
+							</>
+						}
+					/>
+				</Routes>
+			</MemoryRouter>,
+		)
+
+		await waitFor(() => expect(screen.getByTestId("path")).toHaveTextContent("/profile/test-student"))
 	})
 })
