@@ -22,7 +22,7 @@ vi.mock("@/services/opportunityApplicationsService", async (importOriginal) => {
 })
 
 import { buildOpportunityContent, getOpportunityMeta, getOpportunityTitle, parseOpportunityContent } from "@/lib/opportunity"
-import { groupNotifications, parseNotificationLink } from "@/services/notificationService"
+import { getNotificationDestination, groupNotifications, parseNotificationLink } from "@/services/notificationService"
 import InterestsPanel from "@/components/opportunities/InterestsPanel"
 import SubmissionsPanel from "@/components/opportunities/SubmissionsPanel"
 import OpportunityApplyDialog from "@/components/opportunities/OpportunityApplyDialog"
@@ -109,6 +109,30 @@ describe("engagement notifications", () => {
 		expect(grouped[0].post_id).toBe("p1")
 		expect(grouped[0].groupIds?.sort()).toEqual(["1", "2"])
 		expect(grouped[0].content).toBe("Ann, Ben liked your post")
+	})
+})
+
+describe("notification destinations", () => {
+	const from = { from_user_id: "sender-1" }
+
+	it.each([
+		["like", { link: "/feed?post=p1" }, { kind: "post", postId: "p1", openComments: false }],
+		["comment", { link: "/feed?post=p1" }, { kind: "post", postId: "p1", openComments: true }],
+		["share", { link: "/post/p2" }, { kind: "post", postId: "p2", openComments: false }],
+		["message", {}, { kind: "conversation", userId: "sender-1" }],
+		["connection_request", {}, { kind: "profile", userId: "sender-1" }],
+		["connection_accepted", {}, { kind: "profile", userId: "sender-1" }],
+		["application", { link: "/feed?inbox=submissions&application=a1" }, { kind: "inbox", tab: "submissions", applicationId: "a1" }],
+		["application_update", { link: "/feed?inbox=interests&application=a1" }, { kind: "inbox", tab: "interests", applicationId: "a1" }],
+		["training", {}, { kind: "path", path: "/resource-hub" }],
+	])("%s goes to the right place", (type, extra, expected) => {
+		expect(getNotificationDestination({ type, ...from, ...extra })).toEqual(expected)
+	})
+
+	it("falls back to the sender's profile when the post is unknown, and never to a dead link", () => {
+		expect(getNotificationDestination({ type: "like", ...from })).toEqual({ kind: "profile", userId: "sender-1" })
+		expect(getNotificationDestination({ type: "general", link: "https://evil.example/x" })).toEqual({ kind: "none" })
+		expect(getNotificationDestination({ type: "general", link: "/search?q=x" })).toEqual({ kind: "path", path: "/search?q=x" })
 	})
 })
 

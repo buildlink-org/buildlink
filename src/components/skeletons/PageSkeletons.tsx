@@ -143,6 +143,21 @@ export const FeedContentSkeleton = ({ showFilters = true }: { showFilters?: bool
 	</>
 )
 
+/** Mirrors PostDetailView: a "back to feed" link above a single post card. */
+const PostDetailBones = () => (
+	<>
+		<Bone className="h-8 w-32" />
+		<SkeletonFeed count={1} />
+	</>
+)
+
+/** Announced on its own when loading inside the existing page shell */
+export const PostDetailContentSkeleton = () => (
+	<LoadingRegion label="Loading post" className="core-vertical-grid">
+		<PostDetailBones />
+	</LoadingRegion>
+)
+
 /** Mirrors PostCreate: titled card, post-type selector, text area and actions. */
 export const CreatePostContentSkeleton = () => (
 	<CardShell>
@@ -360,6 +375,8 @@ export const TabContentSkeleton = ({ tab }: { tab: string }) => {
 					<PublicProfileContentSkeleton />
 				</LoadingRegion>
 			)
+		case "postDetail":
+			return <PostDetailContentSkeleton />
 		default:
 			return (
 				<LoadingRegion label="Loading feed" className="core-vertical-grid">
@@ -492,6 +509,15 @@ export const RouteSkeleton = () => {
 			<AppShellSkeleton label="Loading profile">
 				<FeedLayout reserveAsideSpace>
 					<PublicProfileContentSkeleton />
+				</FeedLayout>
+			</AppShellSkeleton>
+		)
+	}
+	if (pathname.startsWith("/post/")) {
+		return (
+			<AppShellSkeleton label="Loading post">
+				<FeedLayout reserveAsideSpace>
+					<PostDetailBones />
 				</FeedLayout>
 			</AppShellSkeleton>
 		)

@@ -24,14 +24,13 @@ import {
   NotificationService,
   groupNotifications,
   getNotificationCategory,
-  parseNotificationLink,
+  getNotificationDestination,
   withNotificationTarget,
 } from "@/services/notificationService";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useMessagingStore } from "@/stores/messagingStore";
-import { useCommentsStore } from "@/stores/commentsStore";
 import { useQueryClient } from "@tanstack/react-query";
 
 const notificationCategories = [
@@ -60,7 +59,6 @@ const EnhancedNotificationsDropdown = () => {
   const openConversation = useMessagingStore((state) => state.openConversation);
   const openInbox = useMessagingStore((state) => state.openInbox);
   const hasLoaded = useRef(false);
-  const openComments = useCommentsStore.getState().openComments;
 
   const typeIcons: Record<string, JSX.Element> = {
     message: <MessageSquare className="h-5 w-5 text-primary" />,
@@ -211,60 +209,39 @@ const EnhancedNotificationsDropdown = () => {
   );
 
   const handleNotificationClick = async (n: any) => {
-    // A grouped entry ("A, B liked your post") stands for several notifications — clear them all
+    // Reading a notification clears it; a grouped entry ("A, B liked your post")
+    // stands for several notifications, so clear them all
     void dismiss(n.groupIds?.length ? n.groupIds : [n.id]);
+    setIsOpen(false);
 
-    const target = parseNotificationLink(n.link);
-    const postId = n.post_id || target.postId || n.entity_id || n.target_id || n.data?.post_id || n.data?.entity_id;
-    const userId = n.from_user?.id || n.user_id;
-
-    switch (n.type) {
-      case "connection":
-      case "follow":
-      case "profile":
-        if (userId) navigate(`/profile/${userId}`);
-        else navigate(`/profile`);
+    // Then take the user to what the notification is about
+    const destination = getNotificationDestination(n);
+    switch (destination.kind) {
+      case "post":
+        navigate(`/post/${destination.postId}${destination.openComments ? "?comments=open" : ""}`);
         break;
-
-      case "message":
+      case "conversation":
         openConversation(
-          n.from_user?.id,
+          destination.userId,
           n.from_user?.full_name,
           n.from_user?.avatar,
         );
         break;
-
-      case "comment":
-      case "like":
-      case "mention":
-      case "post":
-        if (postId) {
-          openComments(postId);
-        }
-        navigate(`/feed`);
+      case "profile":
+        navigate(`/profile/${destination.userId}`);
         break;
-
-      case "application":
-      case "application_update":
-        openInbox(
-          target.inboxTab ?? (n.type === "application" ? "submissions" : "interests"),
-          target.applicationId,
-        );
+      case "inbox":
+        openInbox(destination.tab, destination.applicationId);
         break;
-
-      case "job":
-      case "training":
-        navigate(`/resource-hub`);
+      case "path":
+        navigate(destination.path);
         break;
-
       default:
-        if (postId) {
-          openComments(postId);
-        }
-        navigate(`/feed`);
+        toast({
+          title: "Nothing to open",
+          description: "The item this notification was about is no longer available.",
+        });
     }
-
-    setIsOpen(false);
   };
 
   if (!user) {

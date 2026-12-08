@@ -17,6 +17,7 @@ const AdminAnalyticsPage = lazy(() => import("@/pages/AdminAnalytics"));
 const PublicProfile = lazy(() => import("@/pages/PublicProfile"));
 const ProfileSettings = lazy(() => import("@/pages/ProfileSettings"));
 const SearchResultsPage = lazy(() => import("./pages/SearchResultsPage"));
+const PostDetail = lazy(() => import("./pages/PostDetail"));
 
 const AppRoutes = () => (
   <Suspense fallback={<RouteSkeleton />}>
@@ -95,6 +96,14 @@ const AppRoutes = () => (
         path="/search"
         element={
           <SearchResultsPage />
+        }
+      />
+      <Route
+        path="/post/:postId"
+        element={
+          <ProtectedRoute>
+            <PostDetail />
+          </ProtectedRoute>
         }
       />
       <Route path="*" element={<NotFound />} />
