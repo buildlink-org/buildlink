@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest"
 import type { ReactNode } from "react"
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom"
 import AboutActivitySection from "@/components/profile-sections/details/AboutActivitySection"
+import ProfileActivity from "@/components/feeds/ProfileActivity"
+import PostCard from "@/components/PostCard"
 import AboutEditDialog from "@/components/profile-sections/AboutEditDialog"
 import CertificationsSection from "@/components/profile-sections/details/CertificationsSection"
 import EducationSection from "@/components/profile-sections/details/EducationSection"
@@ -66,6 +68,11 @@ vi.mock("@/lib/profileUrl", () => ({
 
 vi.mock("@/components/profile/SuggestedConnections", () => ({
 	default: () => null,
+}))
+
+vi.mock("@/hooks/useOpportunityApplications", () => ({
+	useMyApplications: () => ({ byPostId: new Map() }),
+	useMySubmissions: () => ({ countByPostId: new Map() }),
 }))
 
 vi.mock("@/components/ProfileEditDialog", () => ({
@@ -203,6 +210,24 @@ describe("student profile UI", () => {
 		expect(activityTab.className).toContain("bg-white")
 		expect(activityTab.className).toContain("dark:bg-slate-950")
 		expect(screen.getByText("Share your course, your interests, and what you're working towards.")).toBeInTheDocument()
+	})
+
+	it("centers public Bio and Activity empty placeholders for all account types", async () => {
+		const user = userEvent.setup()
+		const profiles = [emptyStudentProfile, professionalProfile, companyProfile]
+		const view = render(
+			<AboutActivitySection profile={profiles[0]} userPosts={[]} publicProfile />,
+		)
+
+		for (const profile of profiles) {
+			view.rerender(<AboutActivitySection profile={profile} userPosts={[]} publicProfile />)
+			await user.click(screen.getByRole("tab", { name: "Bio" }))
+			expect(screen.getByText("No professional bio available yet.").parentElement).toHaveClass("text-center")
+
+			await user.click(screen.getByRole("tab", { name: "Activity" }))
+			const activityMessage = profile.user_type === "company" ? "This company hasn’t shared posts yet" : "No posts yet"
+			expect(screen.getByRole("heading", { name: activityMessage }).parentElement).toHaveClass("items-center", "text-center")
+		}
 	})
 
 	it("aligns the edit, social-links, settings, and share actions in the profile header", () => {
@@ -799,6 +824,48 @@ describe("profile activity tab", () => {
 		await user.click(screen.getByRole("tab", { name: "Bio" }))
 		await user.click(screen.getByRole("tab", { name: "Activity" }))
 		expect(screen.queryByText("Post number 6")).not.toBeInTheDocument()
+	})
+
+	it("keeps multi-image Activity media within a fixed-height preview", () => {
+		const images = ["one.jpg", "two.jpg", "three.jpg", "four.jpg"]
+		const { container } = render(
+			<ProfileActivity
+				noCard
+				userPosts={[{
+					id: "media-post",
+					content: "A post with several images",
+					created_at: new Date().toISOString(),
+					image_url: JSON.stringify(images),
+				}]}
+		/>,
+		)
+
+		const imageGrid = container.querySelector(".grid.h-48.grid-rows-2")
+		expect(imageGrid).not.toBeNull()
+		expect(screen.getAllByRole("img", { name: /Post media/ })).toHaveLength(4)
+	})
+
+	it("shows the author account type on home feed posts", () => {
+		render(
+			<MemoryRouter>
+				<PostCard
+					post={{
+						id: "feed-post",
+						author_id: "company-1",
+						content: "Company update",
+						likes_count: 0,
+						comments_count: 0,
+						reposts_count: 0,
+						shares_count: 0,
+						created_at: new Date().toISOString(),
+						updated_at: new Date().toISOString(),
+						profiles: { id: "company-1", full_name: "Buildlink Company", user_type: "company" },
+					}}
+				/>
+			</MemoryRouter>,
+		)
+
+		expect(screen.getByText("company")).toBeInTheDocument()
 	})
 })
 

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import AccountTypeBadge from "@/components/AccountTypeBadge"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -170,6 +171,7 @@ const PostCard = ({ post, isLiked = false, onLike, onComment, onShare, onRepost,
 	}
 
 	const isOwnPost = user && post.author_id === user.id
+	const authorType = post.profiles?.user_type || post.user?.account_type
 
 	const handleDownload = async () => {
 		if (!post.document_url) return
@@ -196,12 +198,15 @@ const PostCard = ({ post, isLiked = false, onLike, onComment, onShare, onRepost,
 							<AvatarFallback>{(post.profiles?.full_name || post.user?.full_name)?.charAt(0) || "U"}</AvatarFallback>
 						</Avatar>
 						<div>
-							<p
-								className="cursor-pointer text-sm font-semibold transition-colors hover:text-primary"
-								onClick={() => navigate(`/profile/${post.author_id}`)}
-								>
-								{post.profiles?.full_name || post.user?.full_name || "Anonymous User"}
-							</p>
+							<div className="flex flex-wrap items-center gap-2">
+								<p
+									className="cursor-pointer text-sm font-semibold transition-colors hover:text-primary"
+									onClick={() => navigate(`/profile/${post.author_id}`)}
+									>
+									{post.profiles?.full_name || post.user?.full_name || "Anonymous User"}
+								</p>
+								{authorType && <AccountTypeBadge userType={authorType} className="px-1.5 py-0.5 text-[10px]" />}
+							</div>
 							<div className="flex flex-col justify-start text-xs text-muted-foreground md:flex-row md:space-x-2">
 								<span>{post.profiles?.profession || post.user?.profession || "No profession"}</span>
 								<span className="hidden md:block">•</span>

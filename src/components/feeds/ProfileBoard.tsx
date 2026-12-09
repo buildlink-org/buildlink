@@ -20,6 +20,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import AboutActivitySection from "../profile-sections/details/AboutActivitySection"
 import CompanyProfileSections from "@/components/profile/CompanyProfileSections"
+import SuggestedConnections from "@/components/profile/SuggestedConnections"
 import FeedLayout from "@/components/FeedLayout"
 import { profilePath } from "@/lib/profileUrl"
 import { TabContentSkeleton } from "@/components/skeletons/PageSkeletons"
@@ -99,6 +100,12 @@ const ProfileRail = ({
 					)}
 				</CardContent>
 			</Card>
+			<SuggestedConnections
+				profileId={profile.id}
+				showEmpty
+				layout="list"
+				prioritizeUserType={profile.user_type?.toLowerCase() === "company" ? "company" : undefined}
+			/>
 		</>
 	)
 }

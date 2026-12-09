@@ -19,7 +19,7 @@ const AboutSection = ({ profile, handleProfileUpdate, noCard = false, publicProf
 		if (!profile.bio) {
 			return (
 				// Centred like the Activity tab's empty state; a written bio stays left-aligned
-				<div className="flex flex-1 flex-col items-center justify-center gap-2 py-6 text-center text-muted-foreground">
+				<div className="flex w-full flex-1 flex-col items-center justify-center gap-2 py-6 text-center text-muted-foreground">
 					<p className="italic">No professional bio available yet.</p>
 					{!["professional", "company"].includes(profile.user_type?.toLowerCase() || "") && (
 						<p>Share your course, your interests, and what you&apos;re working towards.</p>

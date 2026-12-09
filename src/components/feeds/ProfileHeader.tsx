@@ -30,10 +30,10 @@ const ProfileHeader = ({ profile, uploading, handleAvatarChange, handleAvatarRem
 
 		if (userType === "student") {
 			return {
-				bgColor: "bg-student-100 dark:bg-student-900/50",
-				borderColor: "border-student-200 dark:border-student-800",
-				titleColor: "text-student-900 dark:text-foreground",
-				descColor: "text-student-900/80 dark:text-muted-foreground",
+				bgColor: "bg-[#f6b2b2] dark:bg-orange-950/60",
+				borderColor: "border-[#f6b2b2] dark:border-orange-800/50",
+				titleColor: "text-black dark:text-foreground",
+				descColor: "text-black/80 dark:text-muted-foreground",
 				iconEmoji: "",
 				message: "Your journey into the industry starts right here!",
 			}
@@ -48,8 +48,8 @@ const ProfileHeader = ({ profile, uploading, handleAvatarChange, handleAvatarRem
 			}
 		} else if (userType === "company") {
 			return {
-				bgColor: "bg-green-100 dark:bg-green-950/60",
-				borderColor: "border-green-200 dark:border-green-800/50",
+				bgColor: "bg-[#f6b2b2] dark:bg-orange-950/60",
+				borderColor: "border-[#f6b2b2] dark:border-orange-800/50",
 				titleColor: "text-black dark:text-foreground",
 				descColor: "text-black/80 dark:text-muted-foreground",
 				iconEmoji: "",
