@@ -47,18 +47,20 @@ const ProfileActivity = ({ userPosts, noCard = false, userType, visibleCount, on
 
             {/* Render Post Images */}
             {postImages.length > 0 && (
-              <div className="mb-3 overflow-hidden rounded-lg border bg-muted/30">
+              <div className="mb-3 max-h-48 overflow-hidden rounded-lg border bg-muted/30">
                 {postImages.length === 1 ? (
-                  <img
-                    src={postImages[0]}
-                    alt="Post media"
-                    className="max-h-48 w-full object-cover rounded-lg"
-                    loading="lazy"
-                  />
+                  <div className="h-48">
+                    <img
+                      src={postImages[0]}
+                      alt="Post media"
+                      className="h-full w-full rounded-lg object-cover"
+                      loading="lazy"
+                    />
+                  </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-1.5 p-1">
+                  <div className={`grid h-48 grid-cols-2 gap-1.5 p-1 ${postImages.length > 2 ? "grid-rows-2" : "items-center"}`}>
                     {postImages.slice(0, 4).map((imgUrl: string, idx: number) => (
-                      <div key={idx} className="relative aspect-video overflow-hidden rounded-md border">
+                      <div key={idx} className={`relative overflow-hidden rounded-md border ${postImages.length > 2 ? "min-h-0" : "aspect-video"}`}>
                         <img src={imgUrl} alt={`Post media ${idx + 1}`} className="h-full w-full object-cover" loading="lazy" />
                         {idx === 3 && postImages.length > 4 && (
                           <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-sm font-bold">
@@ -151,7 +153,7 @@ const ProfileActivity = ({ userPosts, noCard = false, userType, visibleCount, on
             )}
           </div>
         ) : (
-          <div className="text-center py-8 flex-1 flex flex-col justify-center">
+          <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
             <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-foreground mb-2">{userType === "company" ? "This company hasn’t shared posts yet" : "No posts yet"}</h3>
             {userType !== "company" && <p className="text-muted-foreground">Start sharing your thoughts and experiences with the community</p>}

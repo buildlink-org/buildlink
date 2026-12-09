@@ -29,6 +29,7 @@ interface SuggestionRow {
 interface SuggestedConnectionsProps {
 	profileId: string
 	showEmpty?: boolean
+	prioritizeUserType?: string
 	/** "carousel" scrolls horizontally (wide profile pages); "list" stacks rows (narrow sidebars) */
 	layout?: "carousel" | "list"
 }
@@ -42,7 +43,7 @@ const shuffle = <T,>(items: T[]) => {
 	return shuffled
 }
 
-const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, showEmpty = false, layout = "carousel" }) => {
+const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, showEmpty = false, prioritizeUserType, layout = "carousel" }) => {
 	const { user } = useAuth()
 	const [suggestions, setSuggestions] = useState<SuggestionRow[]>([])
 	const [loading, setLoading] = useState(true)
@@ -76,7 +77,13 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 
 			if (queryError) throw queryError
 
-			const randomizedSuggestions = shuffle(((data || []) as ProfileRow[]).filter((profile) => !excluded.has(profile.id)))
+			const eligibleProfiles = shuffle(((data || []) as ProfileRow[]).filter((profile) => !excluded.has(profile.id)))
+			const randomizedSuggestions = (prioritizeUserType
+				? [
+					...eligibleProfiles.filter((profile) => profile.user_type === prioritizeUserType),
+					...eligibleProfiles.filter((profile) => profile.user_type !== prioritizeUserType),
+				]
+				: eligibleProfiles)
 				.slice(0, 4)
 				.map((profile) => {
 				const profession = Array.isArray(profile.profession) ? profile.profession.join(", ") : profile.profession
@@ -92,7 +99,7 @@ const SuggestedConnections: React.FC<SuggestedConnectionsProps> = ({ profileId, 
 		} finally {
 			setLoading(false)
 		}
-	}, [profileId])
+	}, [profileId, prioritizeUserType])
 
 	useEffect(() => {
 		load()
