@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { UserProfile } from "@/types"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@radix-ui/react-tabs"
 
-const AboutActivitySection = ({ profile, userPosts, handleProfileUpdate, publicProfile }: { profile: UserProfile; userPosts: Record<string, unknown>[]; handleProfileUpdate?: () => void; publicProfile?: boolean }) => {
+const AboutActivitySection = ({ profile, userPosts, handleProfileUpdate, publicProfile = true }: { profile: UserProfile; userPosts: Record<string, unknown>[]; handleProfileUpdate?: () => void; publicProfile?: boolean }) => {
 	const userType = profile?.user_type?.toLowerCase() || "student"
 
 	const getColorConfig = () => {
@@ -88,6 +88,7 @@ const AboutActivitySection = ({ profile, userPosts, handleProfileUpdate, publicP
 					userPosts={userPosts}
 					noCard={true}
 					userType={userType}
+					publicProfile={publicProfile}
 					visibleCount={visiblePosts}
 					onVisibleCountChange={setVisiblePosts}
 					/>

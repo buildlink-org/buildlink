@@ -209,7 +209,7 @@ describe("student profile UI", () => {
 		expect(bioTab.closest(".dark\\:bg-student-900\\/50")).not.toBeNull()
 		expect(activityTab.className).toContain("bg-white")
 		expect(activityTab.className).toContain("dark:bg-slate-950")
-		expect(screen.getByText("Share your course, your interests, and what you're working towards.")).toBeInTheDocument()
+		expect(screen.queryByText("Share your course, your interests, and what you're working towards.")).not.toBeInTheDocument()
 	})
 
 	it("centers public Bio and Activity empty placeholders for all account types", async () => {
@@ -292,10 +292,12 @@ describe("student profile UI", () => {
 
 		expect(await screen.findByRole("heading", { name: "Test Student" })).toBeInTheDocument()
 		expect(screen.getByText("Education level not added - Institution not added")).toBeInTheDocument()
-		expect(screen.getByText("Share your course, your interests, and what you're working towards.")).toBeInTheDocument()
+		expect(screen.queryByText("Share your course, your interests, and what you're working towards.")).not.toBeInTheDocument()
 		expect(screen.getByText("No skills listed yet.")).toBeInTheDocument()
 		expect(screen.getByText("No projects added yet")).toBeInTheDocument()
+		expect(screen.queryByText("Showcase your work, blueprints, or documents")).not.toBeInTheDocument()
 		expect(screen.getByText("No education & training listed yet")).toBeInTheDocument()
+		expect(screen.queryByText("Education and training details have not been added yet.")).not.toBeInTheDocument()
 		expect(screen.queryByText("No professional experience listed yet")).not.toBeInTheDocument()
 		expect(screen.queryByText("No licences or certifications listed yet")).not.toBeInTheDocument()
 		expect(screen.queryByRole("button", { name: "Social Links" })).not.toBeInTheDocument()

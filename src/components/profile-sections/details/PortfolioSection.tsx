@@ -288,7 +288,7 @@ const PortfolioSection: React.FC<PortfolioSectionProps> = ({ profile, handleProf
 						<h4 className="mb-1 text-base font-semibold text-foreground">
 							{isProfessional && !canEdit ? "No projects yet" : isCompany && !canEdit ? "No developments featured yet" : isCompany ? "No featured items yet" : "No projects added yet"}
 						</h4>
-						{!(isProfessional && !canEdit) && !(isCompany && !canEdit) && (
+						{!(isProfessional && !canEdit) && !(isCompany && !canEdit) && !(userType === "student" && !canEdit) && (
 							<p className="text-xs text-muted-foreground">Showcase your work, blueprints, or documents</p>
 						)}
 					</div>

@@ -10,6 +10,7 @@ interface ProfileActivityProps {
   userPosts: any[];
   noCard?: boolean;
   userType?: string;
+  publicProfile?: boolean;
   /**
    * How many posts to show, newest first. When set, the list starts with the
    * latest post and a button reveals earlier ones, keeping the section about the
@@ -22,7 +23,7 @@ interface ProfileActivityProps {
 /** Earlier posts revealed per "Show previous posts" click */
 export const ACTIVITY_PAGE_SIZE = 5;
 
-const ProfileActivity = ({ userPosts, noCard = false, userType, visibleCount, onVisibleCountChange }: ProfileActivityProps) => {
+const ProfileActivity = ({ userPosts, noCard = false, userType, publicProfile = true, visibleCount, onVisibleCountChange }: ProfileActivityProps) => {
   const listId = useId();
   const isPaged = visibleCount !== undefined;
   const sortedPosts = [...userPosts].sort(
@@ -116,12 +117,14 @@ const ProfileActivity = ({ userPosts, noCard = false, userType, visibleCount, on
 
   const activityContent = (
     <div className="flex-1 flex flex-col">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-foreground">Recent Activity</h2>
-        <span className="text-sm text-muted-foreground">
-          {userPosts.length} {userPosts.length === 1 ? "post" : "posts"}
-        </span>
-      </div>
+      {publicProfile && (
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-foreground">Recent Activity</h2>
+          <span className="text-sm text-muted-foreground">
+            {userPosts.length} {userPosts.length === 1 ? "post" : "posts"}
+          </span>
+        </div>
+      )}
       <div className="flex-1">
         {userPosts.length > 0 ? (
           <div>
@@ -156,7 +159,7 @@ const ProfileActivity = ({ userPosts, noCard = false, userType, visibleCount, on
           <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
             <MessageSquare className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-foreground mb-2">{userType === "company" ? "This company hasn’t shared posts yet" : "No posts yet"}</h3>
-            {userType !== "company" && <p className="text-muted-foreground">Start sharing your thoughts and experiences with the community</p>}
+            {userType !== "company" && !(publicProfile && userType === "student") && <p className="text-muted-foreground">Start sharing your thoughts and experiences with the community</p>}
           </div>
         )}
       </div>
