@@ -182,7 +182,7 @@ const ExperienceSection = ({ profile, handleProfileUpdate, maxVisible, canEdit =
 						<EmptyState
 							icon={isProfessional && canEdit ? undefined : <Briefcase className="h-5 w-5" />}
 							title={canEdit ? "Add your experience" : "No professional experience listed yet"}
-							description={isProfessional && canEdit ? "" : canEdit ? "Add your current role or most relevant experience. Focus on what you contributed and what you learned." : "Professional experience has not been added yet."}
+							description={isProfessional && canEdit ? "" : canEdit ? "Add your current role or most relevant experience. Focus on what you contributed and what you learned." : userType === "student" ? "" : "Professional experience has not been added yet."}
 							className={isProfessional && canEdit ? "border-0 bg-transparent px-3 py-1" : ""}
 						/>
 					)}

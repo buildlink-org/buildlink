@@ -532,7 +532,7 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 					<DialogContent
 						showCloseButton={false}
 						overlayClassName="z-[1000]"
-						className="z-[1001] inset-0 left-0 top-0 h-[100dvh] max-h-none w-full max-w-none translate-x-0 translate-y-0 rounded-none border-none bg-slate-950/95 p-0 text-white shadow-2xl sm:left-[50%] sm:top-[50%] sm:h-[90dvh] sm:max-h-[calc(100dvh-2rem)] sm:w-[95vw] sm:max-w-6xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
+						className="z-[1001] inset-0 left-0 top-0 flex h-[100dvh] max-h-none w-full max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-none border-none bg-slate-950/95 p-0 text-white shadow-2xl sm:left-[50%] sm:top-[50%] sm:h-[90dvh] sm:max-h-[calc(100dvh-2rem)] sm:w-[95vw] sm:max-w-6xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
 						{/* Top Header */}
 						<div className="z-50 flex shrink-0 items-center justify-between border-b border-white/10 bg-slate-900/80 px-3 pb-3 pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur-md sm:p-4">
 							<div className="flex items-center space-x-3 min-w-0 flex-1">

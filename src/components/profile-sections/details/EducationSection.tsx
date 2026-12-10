@@ -186,7 +186,7 @@ const EducationSection = ({ profile, handleProfileUpdate, maxVisible, canEdit = 
 						<EmptyState
 							icon={isProfessional && canEdit ? undefined : <GraduationCap className="h-5 w-5" />}
 							title={canEdit ? "Add your education" : "No education & training listed yet"}
-							description={isProfessional && canEdit ? "" : canEdit ? "Add your programme, institution, and study period. Education entries help you build credibility early in your career." : "Education and training details have not been added yet."}
+							description={isProfessional && canEdit ? "" : canEdit ? "Add your programme, institution, and study period. Education entries help you build credibility early in your career." : userType === "student" ? "" : "Education and training details have not been added yet."}
 							className={isProfessional && canEdit ? "border-0 bg-transparent px-3 py-1" : ""}
 						/>
 					)}

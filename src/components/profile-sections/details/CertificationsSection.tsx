@@ -181,7 +181,7 @@ const CertificationsSection = ({ profile, handleProfileUpdate, maxVisible, canEd
 						<EmptyState
 							icon={isProfessional && canEdit ? undefined : <Award className="h-5 w-5" />}
 							title={canEdit ? "Add your licences & certifications" : "No licences or certifications listed yet"}
-							description={isProfessional && canEdit ? "" : canEdit ? "Add professional credentials with the issuing organization, date, and credential ID to build trust." : "Professional credentials have not been added yet."}
+							description={isProfessional && canEdit ? "" : canEdit ? "Add professional credentials with the issuing organization, date, and credential ID to build trust." : userType === "student" ? "" : "Professional credentials have not been added yet."}
 							className={isProfessional && canEdit ? "border-0 bg-transparent px-3 py-1" : ""}
 						/>
 					)}

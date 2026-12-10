@@ -21,7 +21,7 @@ const AboutSection = ({ profile, handleProfileUpdate, noCard = false, publicProf
 				// Centred like the Activity tab's empty state; a written bio stays left-aligned
 				<div className="flex w-full flex-1 flex-col items-center justify-center gap-2 py-6 text-center text-muted-foreground">
 					<p className="italic">No professional bio available yet.</p>
-					{!["professional", "company"].includes(profile.user_type?.toLowerCase() || "") && (
+					{!publicProfile && !["professional", "company"].includes(profile.user_type?.toLowerCase() || "") && (
 						<p>Share your course, your interests, and what you&apos;re working towards.</p>
 					)}
 				</div>
@@ -49,24 +49,21 @@ const AboutSection = ({ profile, handleProfileUpdate, noCard = false, publicProf
 	}
 
 	const content = (
-		<div className="flex flex-1 flex-col">
+		<div className="relative flex flex-1 flex-col">
+			{publicProfile ? (
 			<div className="mb-4 flex items-center justify-between">
 				<h2 className="text-lg font-semibold text-foreground">
 					Bio
 				</h2>
-				{!publicProfile && (
-					<AboutEditDialog
-						currentProfile={profile}
-						onProfileUpdated={handleProfileUpdate}>
-						<Button
-							variant="ghost"
-							size="sm">
-							<Edit className="h-4 w-4" />
-						</Button>
-					</AboutEditDialog>
-				)}
 			</div>
-			<div className="prose prose-gray flex max-w-none flex-1 flex-col">{renderAboutContent()}</div>
+			) : (
+				<AboutEditDialog currentProfile={profile} onProfileUpdated={handleProfileUpdate}>
+					<Button variant="ghost" size="sm" className="absolute right-0 top-0 z-10">
+						<Edit className="h-4 w-4" />
+					</Button>
+				</AboutEditDialog>
+			)}
+			<div className={`prose prose-gray flex max-w-none flex-1 flex-col ${publicProfile ? "" : "pr-10"}`}>{renderAboutContent()}</div>
 		</div>
 	)
 
