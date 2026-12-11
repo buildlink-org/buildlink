@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { PopoverAnchor } from "@radix-ui/react-popover"
+import { Popover, PopoverContent } from "@/components/ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { X } from "lucide-react"
 
@@ -44,14 +46,14 @@ const SkillsAutocomplete = ({ options, selected, onChange, max = 5, placeholder 
     }
 
     return (
-        <div className="relative space-y-2">
+        <div className="relative min-w-0 space-y-2">
             {/* Selected skill tags */}
             {selected.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                 {selected.map((skill) => (
                     <span
                     key={skill}
-                    className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
+                    className="flex max-w-full items-center gap-1 break-words rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
                     {skill}
                     <button
                         type="button"
@@ -66,50 +68,60 @@ const SkillsAutocomplete = ({ options, selected, onChange, max = 5, placeholder 
 
             {/* Input with dropdown */}
             {selected.length < max && (
-                <Command className="relative overflow-visible rounded-md border">
-                    <CommandInput
-                        value={input}
-                        onFocus={() => setOpen(true)}
-                        // The delay allows the click event on the item to fire before closing
-                        onBlur={() => setTimeout(() => setOpen(false), 200)}
-                        onValueChange={(val) => {
-                            setInput(val)
-                            setOpen(true)
-                        }}
-                        onClick={()=>setOpen(true)}
-                        onKeyDown={handleKeyDown}
-                        placeholder={placeholder}
-                    />
-                    
-                    
-                    <div className={`absolute top-full left-0 w-full z-50 mt-1 bg-popover border rounded-md shadow-md ${open ? "block" : "hidden"}`}>
-                        <CommandList className="max-h-60 overflow-y-auto">
-                            {/* Only show "Add custom" if they typed something */}
-                            {input.trim() && (
-                                <CommandEmpty
-                                    onMouseDown={(e) => { e.preventDefault(); addSkill(input); }}
-                                    className="cursor-pointer py-3 text-center text-sm hover:bg-muted hover:text-foreground">
-                                    Add &quot;{input}&quot;
-                                </CommandEmpty>
-                            )}
-                            <CommandGroup>
-                                {filtered.map((option) => (
-                                    <CommandItem
-                                        key={option}
-                                        // This ensures the click "sticks" even when the input is empty
-                                        onMouseDown={(e) => {
-                                            e.preventDefault(); 
-                                            addSkill(option);
-                                        }}
-                                        className="cursor-pointer"
-                                    >
-                                        {option}
-                                    </CommandItem>
-                                ))}
-                            </CommandGroup>
-                        </CommandList>
-                    </div>
-                </Command>
+                <Popover open={open} onOpenChange={setOpen}>
+                    <Command className="relative w-full min-w-0 overflow-visible rounded-md border">
+                        <PopoverAnchor asChild>
+                            <div>
+                                <CommandInput
+                                    value={input}
+                                    onFocus={() => setOpen(true)}
+                                    onBlur={() => setTimeout(() => setOpen(false), 200)}
+                                    onValueChange={(val) => {
+                                        setInput(val)
+                                        setOpen(true)
+                                    }}
+                                    onClick={() => setOpen(true)}
+                                    onKeyDown={handleKeyDown}
+                                    placeholder={placeholder}
+                                />
+                            </div>
+                        </PopoverAnchor>
+
+                        <PopoverContent
+                            align="start"
+                            side="bottom"
+                            sideOffset={4}
+                            collisionPadding={8}
+                            onOpenAutoFocus={(event) => event.preventDefault()}
+                            className="w-[var(--radix-popover-trigger-width)] p-0">
+                            <CommandList className="max-h-[var(--radix-popover-content-available-height)] overflow-y-auto">
+                                {/* Only show "Add custom" if they typed something */}
+                                {input.trim() && (
+                                    <CommandEmpty
+                                        onMouseDown={(e) => { e.preventDefault(); addSkill(input); }}
+                                        className="cursor-pointer py-3 text-center text-sm hover:bg-muted hover:text-foreground">
+                                        Add &quot;{input}&quot;
+                                    </CommandEmpty>
+                                )}
+                                <CommandGroup>
+                                    {filtered.map((option) => (
+                                        <CommandItem
+                                            key={option}
+                                            // This ensures the click "sticks" even when the input is empty
+                                            onMouseDown={(e) => {
+                                                e.preventDefault();
+                                                addSkill(option);
+                                            }}
+                                            className="cursor-pointer"
+                                        >
+                                            {option}
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </PopoverContent>
+                    </Command>
+                </Popover>
             )}
 
             <p className="text-xs text-muted-foreground">
