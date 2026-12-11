@@ -77,6 +77,21 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ showOtpModal }) => {
 	const validateCurrentStep = (): boolean => {
         setErrors({})
 
+		const skillsStep = form.userType === "professional" ? 6 : 7
+		if (step === skillsStep) {
+			const field = form.userType === "company" ? "expertise" : "skills"
+			const selectedSkills = form.userType === "company" ? form.expertise : form.skills
+			if (selectedSkills.length === 0) {
+				setErrors({ [field]: form.userType === "company" ? "Include at least 1 expertise" : "Add at least 1 skill" })
+				return false
+			}
+			if (selectedSkills.length > 5) {
+				setErrors({ [field]: form.userType === "company" ? "Maximum 5 expertise allowed" : "Maximum 5 skills allowed" })
+				return false
+			}
+			return true
+		}
+
         try {
             switch (step) {
                 case 0:
@@ -136,35 +151,13 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ showOtpModal }) => {
                             setErrors({ yearsActive: "Please select years active" })
                             return false
                         }
-                    } else {
+                    } else if (form.userType === "student") {
                         if (!form.educationLevel) {
                             setErrors({ educationLevel: "Please select an education level" })
                             return false
                         }
-						if (!form.organization?.trim()) {
-							setErrors({ organization: "University or school is required" })
-							return false
-						}
-                    }
-                    break
-
-                case 7:
-                    if (form.userType === "company") {
-                        if (form.expertise.length === 0) {
-                            setErrors({ expertise: "Include at least 1 expertise" })
-                            return false
-                        }
-                        if (form.expertise.length > 5) {
-                            setErrors({ expertise: "Maximum 5 expertise allowed" })
-                            return false
-                        }
-                    } else {
-                        if (form.skills.length === 0) {
-                            setErrors({ skills: "Add at least 1 skill" })
-                            return false
-                        }
-                        if (form.skills.length > 5) {
-                            setErrors({ skills: "Maximum 5 skills allowed" })
+                        if (!form.organization?.trim()) {
+                            setErrors({ organization: "University or school is required" })
                             return false
                         }
                     }
@@ -227,8 +220,8 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ showOtpModal }) => {
 				full_name: validatedData.fullName,
 				user_type: validatedData.userType,
 				profession: validatedData.profession,
-				education_level: form.educationLevel || null,
-				organization: validatedData.userType === "company" ? null : form.organization?.trim() || null,
+				education_level: validatedData.userType === "student" ? form.educationLevel || null : null,
+				organization: validatedData.userType === "student" ? form.organization?.trim() || null : null,
 				years_active: form.yearsActive || null,
 				skills: supabaseSkills,
 			})
@@ -401,8 +394,8 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ showOtpModal }) => {
 			<ErrorMessage field="profession" />
 		</div>,
 
-		// 6 — EDUCATION LEVEL OR YEARS ACTIVE
-		form.userType === "company" ? (
+		// 6 — STUDENT DETAILS OR COMPANY YEARS ACTIVE
+		...(form.userType === "professional" ? [] : [form.userType === "company" ? (
 			<div key="years">
 				<Label>Years Active</Label>
 				<Select
@@ -458,9 +451,9 @@ const SignUpForm: React.FC<SignUpFormProps> = ({ showOtpModal }) => {
 					</div>
 				</div>
 			</div>
-		),
+		)]),
 
-		// 7 — SKILLS OR EXPERTISE
+		// SKILLS OR EXPERTISE
 		form.userType === "company" ? (
 			<div key="expertise">
 				<Label>Expertise</Label>

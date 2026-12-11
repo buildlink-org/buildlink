@@ -548,6 +548,30 @@ describe("professional profile design", () => {
 		expect(screen.queryByRole("button", { name: "Arrange" })).not.toBeInTheDocument()
 	})
 
+	it("opens the original PDF from the profile portfolio viewer", async () => {
+		const user = userEvent.setup()
+		const mediaUrl = "https://example.com/portfolio.pdf"
+		const openSpy = vi.spyOn(window, "open").mockImplementation(() => null)
+
+		try {
+			render(
+				<PortfolioSection
+					profile={{
+						...professionalProfile,
+						portfolio: [{ id: "portfolio-pdf", name: "Portfolio PDF", type: "pdf", url: mediaUrl }],
+					}}
+				/>,
+			)
+
+			await user.click(screen.getByRole("button", { name: "Learn More" }))
+			await user.click(await screen.findByRole("button", { name: "Open original media" }))
+
+			expect(openSpy).toHaveBeenCalledWith(mediaUrl, "_blank", "noopener,noreferrer")
+		} finally {
+			openSpy.mockRestore()
+		}
+	})
+
 	it("renders company Featured items as one switchable card", async () => {
 		const user = userEvent.setup()
 		render(<PortfolioSection profile={{

@@ -128,7 +128,7 @@ describe("student signup profile details", () => {
 		)
 	})
 
-	it("saves the education and institution details for a professional account", async () => {
+	it("does not ask professionals for student education details", async () => {
 		render(<SignUpForm showOtpModal={mocks.showOtpModal} />)
 
 		fireEvent.change(screen.getByRole("combobox"), { target: { value: "professional" } })
@@ -142,10 +142,12 @@ describe("student signup profile details", () => {
 		fireEvent.change(screen.getByPlaceholderText("Enter your full name"), { target: { value: "Test Professional" } })
 		fireEvent.click(screen.getByRole("button", { name: "Next" }))
 		fireEvent.change(screen.getByRole("combobox"), { target: { value: "engineering" } })
-		fireEvent.click(screen.getByRole("button", { name: "Next" }))
-		fireEvent.change(screen.getByRole("combobox"), { target: { value: "Postgraduate level" } })
-		fireEvent.change(screen.getByLabelText("University / School"), { target: { value: "Engineering Institute" } })
-		fireEvent.click(screen.getByRole("button", { name: "Next" }))
+
+		expect(screen.queryByText("Education Level")).not.toBeInTheDocument()
+		expect(screen.queryByLabelText("University / School")).not.toBeInTheDocument()
+		fireEvent.click(screen.getByRole("button", { name: "Finish" }))
+		expect(mocks.signUp).not.toHaveBeenCalled()
+
 		fireEvent.click(screen.getByRole("button", { name: "Add test skill" }))
 		fireEvent.click(screen.getByRole("button", { name: "Finish" }))
 
@@ -156,8 +158,8 @@ describe("student signup profile details", () => {
 			expect.objectContaining({
 				user_type: "professional",
 				profession: "engineering",
-				education_level: "Postgraduate level",
-				organization: "Engineering Institute",
+				education_level: null,
+				organization: null,
 				skills: ["Site Analysis"],
 			}),
 		)
