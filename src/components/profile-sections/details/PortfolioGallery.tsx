@@ -537,7 +537,7 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 						<div className="z-50 flex shrink-0 items-center justify-between border-b border-white/10 bg-slate-900/80 px-3 pb-3 pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur-md sm:p-4">
 							<div className="flex items-center space-x-3 min-w-0 flex-1">
 								<div className="min-w-0">
-									<h3 className="text-base sm:text-lg font-bold text-white truncate">{currentViewerItem.name}</h3>
+									<DialogTitle className="text-base sm:text-lg font-bold text-white truncate">{currentViewerItem.name}</DialogTitle>
 									{([currentViewerItem.role, currentViewerItem.location, currentViewerItem.year, currentViewerItem.projectType].filter(Boolean).length > 0) && (
 										<p className="truncate text-xs text-gray-400">
 											{[currentViewerItem.role, currentViewerItem.location, currentViewerItem.year, currentViewerItem.projectType].filter(Boolean).join(" · ")}
@@ -554,6 +554,18 @@ const PortfolioGallery: React.FC<PortfolioGalleryProps> = ({
 									<span className="hidden rounded-md bg-white/10 px-2 py-1 font-mono text-xs text-gray-400 min-[380px]:inline">
 										Project {viewerIndex + 1} of {localOrder.length}
 									</span>
+								)}
+								{currentViewerItem.type !== "link" && (
+									<Button
+									variant="ghost"
+									size="icon"
+									className="h-9 w-9 shrink-0 rounded-full text-white hover:bg-white/20"
+									aria-label="Open original media"
+									title="Open original media"
+									onClick={() => window.open(currentViewerItem.url, "_blank", "noopener,noreferrer")}
+								>
+									<ExternalLink className="h-4 w-4" />
+								</Button>
 								)}
 								<Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full text-white hover:bg-white/20" onClick={handleCloseViewer}>
 									<X className="h-5 w-5" />
